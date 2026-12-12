@@ -333,12 +333,13 @@ function buildICS(){
     const ymd = d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate());
     const end = new Date(d); end.setHours(hh, mm+dur);
     const endStr = end.getFullYear()+p2(end.getMonth()+1)+p2(end.getDate())+"T"+p2(end.getHours())+p2(end.getMinutes())+"00";
-    const desc = `${r.tag}\nServes ${state.servings} · ${r.time} min · with ${r.side.toLowerCase()}\n\nINGREDIENTS\n` +
+    const link = `${location.origin}/?recipe=${r.id}`;
+    const desc = `📖 Recipe & photo: ${link}\n\n${r.tag}\nServes ${state.servings} · ${r.time} min · with ${r.side.toLowerCase()}\n\nINGREDIENTS\n` +
       r.ing.map(([n,q,u])=>"• "+n+": "+fmtQty(COUNTABLE.includes(u)?Math.ceil(q*sc-0.01):q*sc,u)).join("\n") +
-      "\n\nMETHOD\n" + r.steps.map((s,k)=>`${k+1}. ${s}`).join("\n") + "\n\nPlanner: " + location.origin;
+      "\n\nMETHOD\n" + r.steps.map((s,k)=>`${k+1}. ${s}`).join("\n") + "\n\nPhoto: " + r.img;
     L.push("BEGIN:VEVENT", `UID:${ymd}-${r.id}@cosa-mangiamo`, `DTSTAMP:${stamp(new Date())}`,
       `DTSTART;TZID=America/Toronto:${ymd}T${p2(hh)}${p2(mm)}00`, `DTEND;TZID=America/Toronto:${endStr}`,
-      `SUMMARY:${icsEscape("🍽️ " + r.name)}`, `DESCRIPTION:${icsEscape(desc)}`, "TRANSP:TRANSPARENT",
+      `SUMMARY:${icsEscape("🍽️ " + r.name)}`, `DESCRIPTION:${icsEscape(desc)}`, `URL:${link}`, `ATTACH;FMTTYPE=image/jpeg:${r.img}`, "TRANSP:TRANSPARENT",
       "BEGIN:VALARM","ACTION:DISPLAY",`DESCRIPTION:${icsEscape("Start cooking: "+r.name)}`,`TRIGGER:-PT${Math.max(30,r.time>60?60:r.time)}M`,"END:VALARM",
       "END:VEVENT");
   });
@@ -405,6 +406,8 @@ tm.onchange = () => { state.time = tm.value || "18:30"; save(); };
 du.onchange = () => { state.duration = Number(du.value); save(); };
 const who = $("#who"); who.value = state.name || ""; who.onchange = () => { state.name = who.value.trim(); save(); };
 render();
+const deep = new URLSearchParams(location.search).get("recipe");
+if (deep && BY_ID[deep]) viewRecipe(deep);
 </script>
 </body>
 </html>
