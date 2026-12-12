@@ -35,6 +35,8 @@
   .tag { font-size:.92rem; line-height:1.35; flex:1; }
   .card .row { display:flex; gap:8px; margin-top:6px; }
   .card .row .btn { flex:1; padding:8px; font-size:.85rem; }
+  .card .row .btn.like { flex:0 0 auto; min-width:58px; }
+  .btn.like.on { background:#fdecc8; border-color:#e0b85a; }
   aside { position:sticky; top:14px; align-self:start; background:#fff; border-radius:14px; padding:16px; box-shadow:0 1px 3px rgba(0,0,0,.08); font-family:system-ui,sans-serif; max-height:calc(100vh - 28px); overflow:auto; }
   aside h2 { font-family:Georgia,serif; margin:0 0 10px; font-size:1.3rem; }
   .settings { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px; font-size:.82rem; color:var(--muted); }
@@ -103,6 +105,7 @@
       <button class="chip" data-f="carb">Pasta &amp; rice</button>
       <button class="chip" data-f="quick">Under 30 min</button>
       <button class="chip" data-f="new">New</button>
+      <button class="chip" data-f="popular">👍 Popular</button>
       <span style="flex:1"></span>
       <button class="btn ghost" id="surprise">🎲 Surprise me</button>
     </div>
@@ -169,6 +172,8 @@ const COUNTABLE = ["", "cloves","bunch","bunches","sprigs","slices","can (796 ml
 
 let state = JSON.parse(localStorage.getItem("cm-state") || "null") || { slots:[null,null,null,null,null], servings:4, time:"18:30", duration:60, weekOf:null };
 let filter = "all";
+let likes = {};
+const myLikes = new Set(JSON.parse(localStorage.getItem("cm-likes") || "[]"));
 
 function nextMonday(){
   const d = new Date(); const dow = d.getDay(); // 0 Sun
@@ -188,7 +193,10 @@ function commons(f){ return "https://commons.wikimedia.org/wiki/File:" + encodeU
 
 function renderGrid(){
   const g = $("#grid"); g.innerHTML = "";
-  RECIPES.filter(r => filter==="all" || (filter==="quick" ? r.time<30 : filter==="new" ? isNew(r) : r.type===filter)).forEach(r => {
+  let list = RECIPES.filter(r => filter==="all" || filter==="popular" || (filter==="quick" ? r.time<30 : filter==="new" ? isNew(r) : r.type===filter));
+  if (filter==="popular") list = list.filter(r => likes[r.id] > 0).sort((a,b) => (likes[b.id]||0) - (likes[a.id]||0));
+  if (!list.length) g.innerHTML = '<p class="meta">No thumbs-ups yet. Tap 👍 on a dinner you love.</p>';
+  list.forEach(r => {
     const on = state.slots.includes(r.id);
     const blocked = !on && (picked().length>=5 || (r.type==="carb" && carbCount()>=MAX_CARB));
     const el = document.createElement("div"); el.className = "card" + (on?" picked":"");
@@ -197,7 +205,8 @@ function renderGrid(){
       <a class="credit" href="${r.source || commons(r.file)}" target="_blank" rel="noopener">${r.source ? "source" : "photo: Wikimedia"}</a></div>
       <div class="body"><h3>${r.name}</h3><div class="meta">${r.region} · ${r.time} min · with ${r.side.toLowerCase()}</div>
       <div class="tag">${r.tag}</div>
-      <div class="row"><button class="btn ghost" data-view="${r.id}">Recipe</button>
+      <div class="row"><button class="btn ghost like ${myLikes.has(r.id)?"on":""}" data-like="${r.id}" title="Thumbs up">👍 ${likes[r.id]||""}</button>
+      <button class="btn ghost" data-view="${r.id}">Recipe</button>
       <button class="btn ${on?"ghost":"green"}" data-pick="${r.id}" ${blocked?"disabled":""}>${on?"Remove":"Add to week"}</button></div></div>`;
     g.appendChild(el);
   });
@@ -383,6 +392,7 @@ async function sendInbox(kind, text){
 document.addEventListener("click", e => {
   const t = e.target.closest("button"); if (!t) return;
   if (t.dataset.pick){ toggle(t.dataset.pick); if ($("#recipeDlg").open) $("#recipeDlg").close(); }
+  else if (t.dataset.like) toggleLike(t.dataset.like);
   else if (t.dataset.view) viewRecipe(t.dataset.view);
   else if (t.dataset.rm) { state.slots[+t.dataset.rm]=null; render(); }
   else if (t.dataset.up) { const i=+t.dataset.up, j=(i+4)%5; [state.slots[i],state.slots[j]]=[state.slots[j],state.slots[i]]; render(); }
@@ -405,7 +415,21 @@ sv.onchange = () => { state.servings = Number(sv.value); save(); };
 tm.onchange = () => { state.time = tm.value || "18:30"; save(); };
 du.onchange = () => { state.duration = Number(du.value); save(); };
 const who = $("#who"); who.value = state.name || ""; who.onchange = () => { state.name = who.value.trim(); save(); };
+async function loadLikes(){
+  try { const r = await fetch("/api/likes", {cache:"no-store"}); if (r.ok) { likes = await r.json(); renderGrid(); } } catch {}
+}
+async function toggleLike(id){
+  const delta = myLikes.has(id) ? -1 : 1;
+  delta > 0 ? myLikes.add(id) : myLikes.delete(id);
+  localStorage.setItem("cm-likes", JSON.stringify([...myLikes]));
+  likes[id] = Math.max(0, (likes[id]||0) + delta); renderGrid();
+  try {
+    const r = await fetch("/api/likes", {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({id, delta})});
+    if (r.ok) { const d = await r.json(); likes[id] = d.count; renderGrid(); }
+  } catch { toast("Couldn't save that 👍, try again"); }
+}
 render();
+loadLikes();
 const deep = new URLSearchParams(location.search).get("recipe");
 if (deep && BY_ID[deep]) viewRecipe(deep);
 </script>
