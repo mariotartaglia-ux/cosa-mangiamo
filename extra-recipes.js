@@ -13,5 +13,20 @@ window.RECIPES.push(
       "Brush the salmon tops with mustard, press on the pistachio crust and drizzle with oil.",
       "Roast 12–14 min until the crust is golden and the salmon flakes.",
       "Shave the fennel, add orange segments, olive oil and a squeeze of lemon. Serve alongside."]
+  },
+  {
+    id: "pipi-patate-salsiccia", name: "Pipi e Patate con Salsiccia", region: "Calabria", type: "protein", time: 40, added: "2026-12-12",
+    source: "https://www.instagram.com/reel/Dgsqhc9x32G/",
+    tag: "Calabria's Christmas pan of sweet peppers and crispy potatoes, made a dinner with browned sausage and a fried egg on top.",
+    img: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ed/Pipi_malangiani_e_patati_2013.JPG/960px-Pipi_malangiani_e_patati_2013.JPG",
+    file: "Pipi_malangiani_e_patati_2013.JPG", side: "Crusty bread",
+    ing: [["Italian sausages", 8, "", "meat"], ["bell peppers (mixed colours)", 4, "", "produce"], ["yellow potatoes", 700, "g", "produce"],
+      ["yellow onion", 1, "", "produce"], ["eggs", 4, "", "dairy"], ["fresh hot chili peppers", 2, "", "produce"],
+      ["garlic", 2, "cloves", "produce"], ["olive oil", 6, "tbsp", "staple"]],
+    steps: ["Cut potatoes into thin wedges and peppers into strips. Pat both dry.",
+      "Brown the sausages in a wide pan with 1 tbsp oil, about 8 min, then set aside.",
+      "Add the rest of the oil and fry the potatoes over medium-high until golden at the edges, 10–12 min, turning gently.",
+      "Add peppers, sliced onion, garlic and chili. Cook until the peppers are sweet and blistered and the potatoes crisp, about 10 min. Salt well.",
+      "Slice the sausages back in, make 4 wells and crack in the eggs. Cover 3–4 min until the whites set. Serve from the pan."]
   }
 );
