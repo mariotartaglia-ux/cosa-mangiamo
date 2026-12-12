@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cosa Mangiamo? Weekly Italian Dinners</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍝</text></svg>">
+<style>
+  :root { --red:#b23a2e; --green:#3d6b45; --cream:#fbf6ee; --ink:#2b2420; --muted:#7a6e66; --card:#fff; --line:#eadfce; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: Georgia, "Iowan Old Style", serif; background:var(--cream); color:var(--ink); }
+  header { padding:28px 20px 18px; text-align:center; border-bottom:6px solid; border-image:linear-gradient(90deg,var(--green) 33%,#fff 33% 66%,var(--red) 66%) 1; background:#fff; }
+  header h1 { margin:0; font-size:2.2rem; letter-spacing:.5px; }
+  header p { margin:6px 0 0; color:var(--muted); font-family:system-ui,sans-serif; }
+  .wrap { display:grid; grid-template-columns: 1fr 360px; gap:22px; max-width:1320px; margin:0 auto; padding:20px; }
+  @media (max-width: 900px){ .wrap{ grid-template-columns:1fr; } aside{ position:static !important; } }
+  .filters { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; font-family:system-ui,sans-serif; align-items:center; }
+  .chip { border:1px solid var(--line); background:#fff; border-radius:999px; padding:7px 14px; cursor:pointer; font-size:.9rem; }
+  .chip.on { background:var(--ink); color:#fff; border-color:var(--ink); }
+  .btn { border:0; border-radius:10px; padding:10px 14px; cursor:pointer; font-family:system-ui,sans-serif; font-size:.95rem; font-weight:600; }
+  .btn.red { background:var(--red); color:#fff; } .btn.green { background:var(--green); color:#fff; }
+  .btn.ghost { background:#fff; border:1px solid var(--line); color:var(--ink); }
+  .btn:disabled { opacity:.45; cursor:not-allowed; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:16px; }
+  .card { background:var(--card); border-radius:14px; overflow:hidden; box-shadow:0 1px 3px rgba(0,0,0,.08); display:flex; flex-direction:column; border:2px solid transparent; transition:transform .12s; }
+  .card:hover { transform:translateY(-2px); }
+  .card.picked { border-color:var(--green); }
+  .card .ph { position:relative; aspect-ratio:4/3; background:#eee center/cover no-repeat; }
+  .badge { position:absolute; top:10px; left:10px; font:600 .75rem system-ui,sans-serif; padding:4px 9px; border-radius:999px; color:#fff; }
+  .badge.protein { background:var(--green); } .badge.carb { background:#c98a1b; }
+  .credit { position:absolute; bottom:6px; right:8px; font:.65rem system-ui,sans-serif; color:#fff; text-shadow:0 0 3px #000; text-decoration:none; opacity:.8; }
+  .card .body { padding:12px 14px 14px; display:flex; flex-direction:column; gap:6px; flex:1; }
+  .card h3 { margin:0; font-size:1.1rem; }
+  .meta { font:.8rem system-ui,sans-serif; color:var(--muted); }
+  .tag { font-size:.92rem; line-height:1.35; flex:1; }
+  .card .row { display:flex; gap:8px; margin-top:6px; }
+  .card .row .btn { flex:1; padding:8px; font-size:.85rem; }
+  aside { position:sticky; top:14px; align-self:start; background:#fff; border-radius:14px; padding:16px; box-shadow:0 1px 3px rgba(0,0,0,.08); font-family:system-ui,sans-serif; max-height:calc(100vh - 28px); overflow:auto; }
+  aside h2 { font-family:Georgia,serif; margin:0 0 10px; font-size:1.3rem; }
+  .settings { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px; font-size:.82rem; color:var(--muted); }
+  .settings input, .settings select { width:100%; padding:7px; border:1px solid var(--line); border-radius:8px; font-size:.9rem; margin-top:3px; }
+  .slot { display:flex; align-items:center; gap:8px; padding:8px; border:1px dashed var(--line); border-radius:10px; margin-bottom:7px; min-height:52px; }
+  .slot.full { border-style:solid; background:#f8fbf7; }
+  .slot .day { width:38px; font-weight:700; font-size:.85rem; color:var(--muted); }
+  .slot img { width:44px; height:36px; object-fit:cover; border-radius:6px; }
+  .slot .nm { flex:1; font-size:.88rem; line-height:1.2; }
+  .slot .ctl button { border:0; background:none; cursor:pointer; font-size:.95rem; padding:2px 4px; color:var(--muted); }
+  .rules { font-size:.8rem; padding:8px 10px; border-radius:8px; margin:6px 0 12px; background:#f4efe6; }
+  .rules.warn { background:#fde9e5; color:#8a2318; }
+  .actions { display:grid; gap:8px; }
+  .muted { color:var(--muted); font-size:.8rem; }
+  .toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:var(--ink); color:#fff; padding:10px 18px; border-radius:10px; font-family:system-ui,sans-serif; opacity:0; transition:opacity .2s; pointer-events:none; z-index:50; }
+  .toast.show { opacity:1; }
+  dialog { border:0; border-radius:14px; max-width:640px; width:92vw; padding:0; }
+  dialog::backdrop { background:rgba(0,0,0,.45); }
+  .dlg-img { width:100%; aspect-ratio:16/9; object-fit:cover; display:block; }
+  .dlg-body { padding:16px 20px 20px; font-family:system-ui,sans-serif; }
+  .dlg-body h2 { font-family:Georgia,serif; margin:0 0 4px; }
+  .dlg-body ul, .dlg-body ol { padding-left:20px; line-height:1.5; }
+  #listView h3 { font-family:Georgia,serif; margin:16px 0 4px; border-bottom:1px solid var(--line); padding-bottom:3px; }
+  #listView h4 { margin:10px 0 2px; font-size:.82rem; text-transform:uppercase; letter-spacing:.5px; color:var(--muted); }
+  #listView ul { margin:0; padding-left:18px; }
+  .hidden { display:none; }
+  #listView a.shop { font-size:.75rem; margin-left:6px; color:var(--green); text-decoration:none; white-space:nowrap; }
+  .shopnote { font-size:.8rem; background:#f4efe6; border-radius:8px; padding:8px 10px; margin-top:8px; }
+  .badge.new { left:auto; right:10px; background:var(--red); }
+  .discover { background:#fff; border-radius:14px; padding:14px 16px; margin-bottom:16px; box-shadow:0 1px 3px rgba(0,0,0,.08); font-family:system-ui,sans-serif; display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  @media (max-width: 700px){ .discover{ grid-template-columns:1fr; } }
+  .discover h3 { margin:0 0 4px; font-family:Georgia,serif; font-size:1.05rem; }
+  .discover textarea, .discover input { width:100%; padding:8px; border:1px solid var(--line); border-radius:8px; font:inherit; font-size:.9rem; }
+  .discover textarea { height:62px; resize:vertical; }
+  .discover .go { display:flex; gap:8px; margin-top:6px; }
+  .quick { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+  .quick .chip { font-size:.78rem; padding:4px 10px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🍝 Cosa Mangiamo?</h1>
+  <p>Pick five Italian weeknight dinners. Mostly protein, at most two pasta/rice nights.</p>
+</header>
+
+<div class="wrap">
+  <main>
+    <div class="discover">
+      <div>
+        <h3>📸 Add a recipe</h3>
+        <p class="muted" style="margin:0 0 6px">Paste an Instagram link (and the caption, if you can). Claude turns it into a card here.</p>
+        <textarea id="pasteBox" placeholder="https://www.instagram.com/reel/...  plus caption text"></textarea>
+        <div class="go"><button class="btn green" id="pasteBtn">Add it</button></div>
+      </div>
+      <div>
+        <h3>🔎 Find me recipes</h3>
+        <p class="muted" style="margin:0 0 6px">Tell Claude what you're craving. It goes hunting for Italian-style ideas and adds the best few.</p>
+        <input id="searchBox" placeholder="e.g. a fun salmon dinner">
+        <div class="quick"><button class="chip" data-q="a fun salmon dinner">Salmon</button><button class="chip" data-q="shrimp, garlicky and quick">Shrimp</button><button class="chip" data-q="a one-pan chicken dinner">One-pan chicken</button><button class="chip" data-q="something on the grill">Grill night</button></div>
+        <div class="go"><button class="btn red" id="searchBtn">Go find recipes</button></div>
+      </div>
+    </div>
+    <div class="filters">
+      <button class="chip on" data-f="all">All</button>
+      <button class="chip" data-f="protein">Protein</button>
+      <button class="chip" data-f="carb">Pasta &amp; rice</button>
+      <button class="chip" data-f="quick">Under 30 min</button>
+      <button class="chip" data-f="new">New</button>
+      <span style="flex:1"></span>
+      <button class="btn ghost" id="surprise">🎲 Surprise me</button>
+    </div>
+    <div class="grid" id="grid"></div>
+  </main>
+
+  <aside>
+    <h2>This week's dinners</h2>
+    <div class="settings">
+      <label style="grid-column:1/-1">Your name<input id="who" placeholder="So your week stays yours"></label>
+      <label>Week of (Monday)<input type="date" id="weekOf"></label>
+      <label>Servings<select id="servings"><option>2</option><option selected>4</option><option>6</option></select></label>
+      <label>Dinner time<input type="time" id="dinnerTime" value="18:30"></label>
+      <label>Length<select id="duration"><option value="60" selected>1 hour</option><option value="90">1.5 hours</option><option value="45">45 min</option></select></label>
+    </div>
+    <div id="slots"></div>
+    <div class="rules" id="rules"></div>
+    <div class="actions">
+      <button class="btn green" id="saveBtn">✅ Lock in this week</button>
+      <button class="btn red" id="icsBtn">📅 Download calendar (.ics)</button>
+      <button class="btn ghost" id="listBtn">🛒 Ingredient list</button>
+      <button class="btn ghost" id="clearBtn">Clear week</button>
+      <p class="muted">"Lock in" saves your picks so Saturday's shopping list and Instacart carts (Adonis + Costco) use them.</p>
+    </div>
+  </aside>
+</div>
+
+<!-- Netlify form (detected at deploy time). Submitted via fetch. -->
+<form name="weekly-menu" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden id="menuForm">
+  <input type="hidden" name="form-name" value="weekly-menu">
+  <input name="bot-field">
+  <input name="name">
+  <input name="week_of">
+  <input name="servings">
+  <textarea name="menu"></textarea>
+  <textarea name="ingredients"></textarea>
+  <textarea name="adonis_list"></textarea>
+  <textarea name="costco_list"></textarea>
+  <textarea name="menu_ids"></textarea>
+</form>
+
+<form name="recipe-inbox" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden id="inboxForm">
+  <input type="hidden" name="form-name" value="recipe-inbox">
+  <input name="bot-field">
+  <input name="kind">
+  <textarea name="request"></textarea>
+</form>
+
+<dialog id="recipeDlg"></dialog>
+<dialog id="listDlg"><div class="dlg-body"><h2>Shopping list</h2><p class="muted" id="listSub"></p><div id="listView"></div>
+  <div style="display:flex;gap:8px;margin-top:16px"><button class="btn green" id="copyList">Copy list</button><button class="btn ghost" onclick="listDlg.close()">Close</button></div></div></dialog>
+<div class="toast" id="toast"></div>
+
+<script src="recipes.js"></script>
+<script src="extra-recipes.js"></script>
+<script>
+const DAYS = ["Mon","Tue","Wed","Thu","Fri"];
+const DAYS_LONG = ["Monday","Tuesday","Wednesday","Thursday","Friday"];
+const MAX_CARB = 2;
+const BY_ID = Object.fromEntries(RECIPES.map(r => [r.id, r]));
+const AISLES = { meat:"Meat & seafood", produce:"Produce & herbs", dairy:"Dairy, eggs & cheese", deli:"Deli", pantry:"Pantry", wine:"Wine (buy separately)", staple:"Check your cupboard" };
+const STORE = { meat:"Costco", pantry:"Costco", produce:"Adonis", dairy:"Adonis", deli:"Adonis" };
+const COUNTABLE = ["", "cloves","bunch","bunches","sprigs","slices","can (796 ml)","cans","jar (680 ml)","head","clamshell","pint","bag","box","pack","stalks","large"];
+
+let state = JSON.parse(localStorage.getItem("cm-state") || "null") || { slots:[null,null,null,null,null], servings:4, time:"18:30", duration:60, weekOf:null };
+let filter = "all";
+
+function nextMonday(){
+  const d = new Date(); const dow = d.getDay(); // 0 Sun
+  const add = ((8 - dow) % 7) || 7; d.setDate(d.getDate() + add);
+  return localISO(d);
+}
+function localISO(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+if (!state.weekOf || state.weekOf < localISO(new Date())) state.weekOf = nextMonday();
+
+const $ = s => document.querySelector(s);
+function save(){ localStorage.setItem("cm-state", JSON.stringify(state)); }
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),2400); }
+function picked(){ return state.slots.filter(Boolean); }
+function carbCount(){ return picked().filter(id => BY_ID[id].type==="carb").length; }
+function isNew(r){ return r.added && (Date.now()-new Date(r.added+"T00:00:00"))/864e5 <= 21; }
+function commons(f){ return "https://commons.wikimedia.org/wiki/File:" + encodeURIComponent(f.replace(/ /g,"_")); }
+
+function renderGrid(){
+  const g = $("#grid"); g.innerHTML = "";
+  RECIPES.filter(r => filter==="all" || (filter==="quick" ? r.time<30 : filter==="new" ? isNew(r) : r.type===filter)).forEach(r => {
+    const on = state.slots.includes(r.id);
+    const blocked = !on && (picked().length>=5 || (r.type==="carb" && carbCount()>=MAX_CARB));
+    const el = document.createElement("div"); el.className = "card" + (on?" picked":"");
+    el.innerHTML = `<div class="ph" style="background-image:url('${r.img}')"><span class="badge ${r.type}">${r.type==="carb"?"Pasta / rice":"Protein"}</span>
+      ${isNew(r)?'<span class="badge new">New</span>':''}
+      <a class="credit" href="${r.source || commons(r.file)}" target="_blank" rel="noopener">${r.source ? "source" : "photo: Wikimedia"}</a></div>
+      <div class="body"><h3>${r.name}</h3><div class="meta">${r.region} · ${r.time} min · with ${r.side.toLowerCase()}</div>
+      <div class="tag">${r.tag}</div>
+      <div class="row"><button class="btn ghost" data-view="${r.id}">Recipe</button>
+      <button class="btn ${on?"ghost":"green"}" data-pick="${r.id}" ${blocked?"disabled":""}>${on?"Remove":"Add to week"}</button></div></div>`;
+    g.appendChild(el);
+  });
+}
+
+function renderSlots(){
+  const s = $("#slots"); s.innerHTML = "";
+  state.slots.forEach((id,i) => {
+    const r = id && BY_ID[id];
+    const el = document.createElement("div"); el.className = "slot" + (r?" full":"");
+    el.innerHTML = `<span class="day">${DAYS[i]}</span>` + (r
+      ? `<img src="${r.img}" alt=""><span class="nm">${r.name}</span><span class="ctl">
+         <button title="Move up" data-up="${i}">▲</button><button title="Move down" data-down="${i}">▼</button><button title="Remove" data-rm="${i}">✕</button></span>`
+      : `<span class="nm muted">Pick a dinner →</span>`);
+    s.appendChild(el);
+  });
+  const c = carbCount(), n = picked().length;
+  const r = $("#rules");
+  r.className = "rules" + (c>MAX_CARB ? " warn" : "");
+  r.textContent = `${n}/5 dinners · ${n-c} protein · ${c}/${MAX_CARB} pasta/rice nights` + (n===5 ? " · Ready!" : "");
+  $("#saveBtn").disabled = $("#icsBtn").disabled = $("#listBtn").disabled = n===0;
+}
+
+function render(){ renderGrid(); renderSlots(); save(); }
+
+function toggle(id){
+  const i = state.slots.indexOf(id);
+  if (i>=0) { state.slots[i]=null; }
+  else {
+    const r = BY_ID[id];
+    if (r.type==="carb" && carbCount()>=MAX_CARB) return toast("Only 2 pasta/rice nights a week");
+    const free = state.slots.indexOf(null);
+    if (free<0) return toast("Week is full. Remove one first.");
+    state.slots[free]=id;
+  }
+  render();
+}
+
+function surprise(){
+  const shuffle = a => a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+  const p = shuffle(RECIPES.filter(r=>r.type==="protein" && r.time<=60));
+  const c = shuffle(RECIPES.filter(r=>r.type==="carb" && r.time<=40));
+  const nCarb = Math.random()<0.5 ? 1 : 2;
+  const week = shuffle([...p.slice(0,5-nCarb), ...c.slice(0,nCarb)]).map(r=>r.id);
+  state.slots = week; render(); toast("Buon appetito! 🎲");
+}
+
+// ---------- quantities ----------
+function scale(){ return Number(state.servings)/4; }
+function fmtQty(q, unit){
+  if (unit==="g"){ return q>=1000 ? (Math.round(q/100)/10)+" kg" : Math.round(q)+" g"; }
+  if (unit==="kg") return (Math.round(q*10)/10)+" kg";
+  const whole = Math.floor(q), frac = q-whole;
+  const fr = frac<0.13?"":frac<0.38?"¼":frac<0.6?"½":frac<0.88?"¾":"";
+  let w = frac>=0.88 ? whole+1 : whole;
+  const num = (w? w : "") + fr || "1";
+  const plural = { cup:"cups", bunch:"bunches", "can (796 ml)":"cans (796 ml)", "jar (680 ml)":"jars (680 ml)", head:"heads", clamshell:"clamshells", pint:"pints", bag:"bags", box:"boxes", pack:"packs", stalk:"stalks", sprig:"sprigs" };
+  return num + (unit ? " " + (q>1.01 && plural[unit] ? plural[unit] : unit) : "");
+}
+const UNIT_NORM = { cups:"cup", bunches:"bunch" };
+function normUnit(u){ return UNIT_NORM[u] || u; }
+function aggregate(ids){
+  const map = new Map(); const sc = scale();
+  ids.forEach(id => BY_ID[id].ing.forEach(([name,qty,unit0,aisle]) => {
+    const unit = normUnit(unit0); const k = name+"|"+unit;
+    const e = map.get(k) || { name, unit, aisle, qty:0, dishes:new Set() };
+    e.qty += qty*sc; e.dishes.add(BY_ID[id].name); map.set(k,e);
+  }));
+  const items = [...map.values()];
+  items.forEach(e => { if (COUNTABLE.includes(e.unit)) e.qty = Math.ceil(e.qty - 0.01); });
+  return items.sort((a,b)=>a.name.localeCompare(b.name));
+}
+const IC_STORE = { Adonis:"adonis", Costco:"costco" };
+function shopUrl(store, name){ return `https://www.instacart.ca/store/${IC_STORE[store] ? IC_STORE[store]+"/" : ""}s?k=${encodeURIComponent(name)}`; }
+function line(e){ return `${e.name}: ${fmtQty(e.qty,e.unit)}`; }
+function cartQty(e){ return COUNTABLE.includes(e.unit) ? Math.max(1,Math.round(e.qty)) : 1; }
+
+function buildList(){
+  const ids = picked(); const items = aggregate(ids);
+  const groups = { Adonis:{}, Costco:{}, Other:{} };
+  items.forEach(e => { const st = STORE[e.aisle] || "Other"; (groups[st][e.aisle] ||= []).push(e); });
+  let html = "", text = "";
+  const menuText = state.slots.map((id,i)=> id ? `${DAYS[i]}: ${BY_ID[id].name}` : null).filter(Boolean).join("\n");
+  text += `Dinners for the week of ${state.weekOf} (${state.servings} servings)\n${menuText}\n`;
+  for (const [store, aisles] of Object.entries(groups)){
+    const keys = Object.keys(aisles); if (!keys.length) continue;
+    const title = store==="Other" ? "Not for the carts" : store;
+    html += `<h3>${title}</h3>`; text += `\n== ${title.toUpperCase()} ==\n`;
+    keys.forEach(a => { html += `<h4>${AISLES[a]}</h4><ul>` + aisles[a].map(e=>`<li>${line(e)}${store==="Other" ? "" : `<a class="shop" target="_blank" rel="noopener" href="${shopUrl(store,e.name)}">🛒 Instacart</a>`}</li>`).join("") + "</ul>";
+      text += `${AISLES[a]}\n` + aisles[a].map(e=>"- "+line(e)).join("\n") + "\n"; });
+  }
+  const cart = st => items.filter(e=>STORE[e.aisle]===st).map(e=>`${e.name} | qty ${cartQty(e)} | need ${fmtQty(e.qty,e.unit)}`).join("\n");
+  return { html, text, menuText, adonis:cart("Adonis"), costco:cart("Costco") };
+}
+
+function showList(){
+  const l = buildList();
+  $("#listView").innerHTML = `<div class="shopnote">Tap 🛒 next to an item to find it on Instacart at that store, signed in to your own account.</div>` + l.html;
+  $("#listSub").textContent = `Week of ${state.weekOf} · ${state.servings} servings · ${picked().length} dinners`;
+  $("#listDlg")._text = l.text; $("#listDlg").showModal();
+}
+
+// ---------- recipe dialog ----------
+function viewRecipe(id){
+  const r = BY_ID[id]; const sc = scale(); const d = $("#recipeDlg");
+  d.innerHTML = `<img class="dlg-img" src="${r.img}" alt="${r.name}"><div class="dlg-body"><h2>${r.name}</h2>
+    <div class="meta">${r.region} · ${r.time} min · serves ${state.servings} · with ${r.side.toLowerCase()}</div><p>${r.tag}</p>
+    <h4>Ingredients</h4><ul>${r.ing.map(([n,q,u])=>`<li>${n}: ${fmtQty(COUNTABLE.includes(u)?Math.ceil(q*sc-0.01):q*sc,u)}</li>`).join("")}</ul>
+    <h4>Method</h4><ol>${r.steps.map(s=>`<li>${s}</li>`).join("")}</ol>
+    <div style="display:flex;gap:8px"><button class="btn green" data-pick="${r.id}">${state.slots.includes(r.id)?"Remove from week":"Add to week"}</button>
+    <button class="btn ghost" onclick="recipeDlg.close()">Close</button></div></div>`;
+  d.showModal();
+}
+
+// ---------- calendar ----------
+function icsEscape(s){ return s.replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\n/g,"\\n"); }
+function fold(l){ const out=[]; let s=l; const enc=new TextEncoder();
+  while (enc.encode(s).length>73){ let n=73; while (enc.encode(s.slice(0,n)).length>73) n--; out.push(s.slice(0,n)); s=" "+s.slice(n); }
+  out.push(s); return out.join("\r\n"); }
+function stamp(d){ return d.toISOString().replace(/[-:]/g,"").replace(/\.\d+/,""); }
+function buildICS(){
+  const [hh,mm] = state.time.split(":").map(Number); const dur = Number(state.duration);
+  const base = new Date(state.weekOf+"T00:00:00");
+  const sc = scale();
+  const L = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Cosa Mangiamo//Weekly Dinners//EN","CALSCALE:GREGORIAN","METHOD:PUBLISH",
+    "BEGIN:VTIMEZONE","TZID:America/Toronto",
+    "BEGIN:DAYLIGHT","TZOFFSETFROM:-0500","TZOFFSETTO:-0400","TZNAME:EDT","DTSTART:19700308T020000","RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU","END:DAYLIGHT",
+    "BEGIN:STANDARD","TZOFFSETFROM:-0400","TZOFFSETTO:-0500","TZNAME:EST","DTSTART:19701101T020000","RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU","END:STANDARD",
+    "END:VTIMEZONE"];
+  const p2 = n => String(n).padStart(2,"0");
+  state.slots.forEach((id,i) => { if (!id) return; const r = BY_ID[id];
+    const d = new Date(base); d.setDate(d.getDate()+i);
+    const ymd = d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate());
+    const end = new Date(d); end.setHours(hh, mm+dur);
+    const endStr = end.getFullYear()+p2(end.getMonth()+1)+p2(end.getDate())+"T"+p2(end.getHours())+p2(end.getMinutes())+"00";
+    const desc = `${r.tag}\nServes ${state.servings} · ${r.time} min · with ${r.side.toLowerCase()}\n\nINGREDIENTS\n` +
+      r.ing.map(([n,q,u])=>"• "+n+": "+fmtQty(COUNTABLE.includes(u)?Math.ceil(q*sc-0.01):q*sc,u)).join("\n") +
+      "\n\nMETHOD\n" + r.steps.map((s,k)=>`${k+1}. ${s}`).join("\n") + "\n\nPlanner: " + location.origin;
+    L.push("BEGIN:VEVENT", `UID:${ymd}-${r.id}@cosa-mangiamo`, `DTSTAMP:${stamp(new Date())}`,
+      `DTSTART;TZID=America/Toronto:${ymd}T${p2(hh)}${p2(mm)}00`, `DTEND;TZID=America/Toronto:${endStr}`,
+      `SUMMARY:${icsEscape("🍽️ " + r.name)}`, `DESCRIPTION:${icsEscape(desc)}`, "TRANSP:TRANSPARENT",
+      "BEGIN:VALARM","ACTION:DISPLAY",`DESCRIPTION:${icsEscape("Start cooking: "+r.name)}`,`TRIGGER:-PT${Math.max(30,r.time>60?60:r.time)}M`,"END:VALARM",
+      "END:VEVENT");
+  });
+  L.push("END:VCALENDAR");
+  return L.map(fold).join("\r\n") + "\r\n";
+}
+function downloadICS(){
+  const blob = new Blob([buildICS()], {type:"text/calendar;charset=utf-8"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `dinners-week-of-${state.weekOf}.ics`;
+  document.body.appendChild(a); a.click(); a.remove(); toast("Calendar file downloaded. Open it to add to your calendar.");
+}
+
+// ---------- save to Netlify form ----------
+async function lockIn(){
+  if (carbCount()>MAX_CARB) return toast("Too many pasta/rice nights");
+  if (!state.name){ $("#who").focus(); return toast("Add your name first so your week stays yours"); }
+  const l = buildList(); const f = $("#menuForm");
+  f.name.value = state.name; f.week_of.value = state.weekOf; f.servings.value = state.servings; f.menu.value = l.menuText;
+  f.ingredients.value = l.text; f.adonis_list.value = l.adonis; f.costco_list.value = l.costco;
+  f.menu_ids.value = state.slots.map(x=>x||"-").join(",");
+  try {
+    const res = await fetch("/", { method:"POST", headers:{ "Content-Type":"application/x-www-form-urlencoded" }, body:new URLSearchParams(new FormData(f)).toString() });
+    if (!res.ok) throw new Error(res.status);
+    toast("Week locked in! Saturday's list will use these picks. ✅");
+  } catch(e){ toast("Couldn't save right now. Try again in a moment."); }
+}
+
+// ---------- recipe inbox ----------
+async function sendInbox(kind, text){
+  text = text.trim(); if (!text) return toast(kind==="instagram" ? "Paste a link or caption first" : "Type what you're craving first");
+  const f = $("#inboxForm"); f.kind.value = kind; f.request.value = text;
+  try {
+    const res = await fetch("/", { method:"POST", headers:{ "Content-Type":"application/x-www-form-urlencoded" }, body:new URLSearchParams(new FormData(f)).toString() });
+    if (!res.ok) throw new Error(res.status);
+    toast(kind==="instagram" ? "Got it! Claude will add it tonight. 📸" : "On it! New ideas will show up tonight under New. 🔎");
+    if (kind==="instagram") $("#pasteBox").value = ""; else $("#searchBox").value = "";
+  } catch(e){ toast("Couldn't send right now. Try again in a moment."); }
+}
+
+// ---------- events ----------
+document.addEventListener("click", e => {
+  const t = e.target.closest("button"); if (!t) return;
+  if (t.dataset.pick){ toggle(t.dataset.pick); if ($("#recipeDlg").open) $("#recipeDlg").close(); }
+  else if (t.dataset.view) viewRecipe(t.dataset.view);
+  else if (t.dataset.rm) { state.slots[+t.dataset.rm]=null; render(); }
+  else if (t.dataset.up) { const i=+t.dataset.up, j=(i+4)%5; [state.slots[i],state.slots[j]]=[state.slots[j],state.slots[i]]; render(); }
+  else if (t.dataset.down) { const i=+t.dataset.down, j=(i+1)%5; [state.slots[i],state.slots[j]]=[state.slots[j],state.slots[i]]; render(); }
+  else if (t.dataset.q) { $("#searchBox").value = t.dataset.q; $("#searchBox").focus(); }
+  else if (t.dataset.f) { filter=t.dataset.f; document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c===t)); renderGrid(); }
+});
+$("#surprise").onclick = surprise;
+$("#pasteBtn").onclick = () => sendInbox("instagram", $("#pasteBox").value);
+$("#searchBtn").onclick = () => sendInbox("search", $("#searchBox").value);
+$("#clearBtn").onclick = () => { state.slots=[null,null,null,null,null]; render(); };
+$("#icsBtn").onclick = downloadICS;
+$("#listBtn").onclick = showList;
+$("#saveBtn").onclick = lockIn;
+$("#copyList").onclick = async () => { await navigator.clipboard.writeText($("#listDlg")._text); toast("List copied"); };
+const wk = $("#weekOf"), sv = $("#servings"), tm = $("#dinnerTime"), du = $("#duration");
+wk.value = state.weekOf; sv.value = String(state.servings); tm.value = state.time; du.value = String(state.duration);
+wk.onchange = () => { const d = new Date(wk.value+"T00:00:00"); if (d.getDay()!==1){ const back=(d.getDay()+6)%7; d.setDate(d.getDate()-back); wk.value=localISO(d); toast("Snapped to that week's Monday"); } state.weekOf = wk.value; save(); };
+sv.onchange = () => { state.servings = Number(sv.value); save(); };
+tm.onchange = () => { state.time = tm.value || "18:30"; save(); };
+du.onchange = () => { state.duration = Number(du.value); save(); };
+const who = $("#who"); who.value = state.name || ""; who.onchange = () => { state.name = who.value.trim(); save(); };
+render();
+</script>
+</body>
+</html>
