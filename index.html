@@ -189,6 +189,12 @@
 
 <script src="recipes.js"></script>
 <script src="extra-recipes.js"></script>
+<script src="pending-recipes.js"></script>
+<script>
+// Drafts only show with ?preview=pending (for approving new recipes).
+if (new URLSearchParams(location.search).get("preview")==="pending")
+  (window.PENDING||[]).forEach(r => { if (!window.RECIPES.some(x=>x.id===r.id)) window.RECIPES.push({...r, pending:true}); });
+</script>
 <script>
 const DAYS = ["Mon","Tue","Wed","Thu","Fri"];
 const DAYS_LONG = ["Monday","Tuesday","Wednesday","Thursday","Friday"];
@@ -229,7 +235,7 @@ function renderGrid(){
     const blocked = !on && (picked().length>=5 || (r.type==="carb" && carbCount()>=MAX_CARB));
     const el = document.createElement("div"); el.className = "card" + (on?" picked":"");
     el.innerHTML = `<div class="ph" style="background-image:url('${r.img}')"><span class="badge ${r.type}">${r.type==="carb"?"Pasta / rice":"Protein"}</span>
-      ${isNew(r)?'<span class="badge new">New</span>':''}
+      ${r.pending?'<span class="badge new" style="background:#c98a1b">Pending</span>':isNew(r)?'<span class="badge new">New</span>':''}
       <a class="credit" href="${r.source || commons(r.file)}" target="_blank" rel="noopener">${r.source ? "source" : "photo: Wikimedia"}</a></div>
       <div class="body"><h3>${r.name}</h3><div class="meta">${r.region} · ${r.time} min · with ${r.side.toLowerCase()}</div>
       <div class="tag">${r.tag}</div>
