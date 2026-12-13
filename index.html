@@ -71,7 +71,7 @@
   .rules.warn { background:#fde9e5; color:#8a2318; }
   .actions { display:grid; gap:8px; }
   .muted { color:var(--muted); font-size:.8rem; }
-  .toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:var(--ink); color:#fff; padding:10px 18px; border-radius:10px; font-family:system-ui,sans-serif; opacity:0; transition:opacity .2s; pointer-events:none; z-index:50; }
+  .toast { position:fixed; bottom:76px; left:50%; transform:translateX(-50%); width:max-content; max-width:calc(100vw - 32px); text-align:center; background:var(--ink); color:#fff; padding:10px 18px; border-radius:10px; font-family:system-ui,sans-serif; opacity:0; transition:opacity .2s; pointer-events:none; z-index:50; }
   .toast.show { opacity:1; }
   .pop { position:fixed; left:50%; bottom:76px; transform:translate(-50%,calc(100% + 90px)); background:var(--ink); color:#fff; border-radius:14px; padding:10px 10px 10px 16px; display:flex; gap:12px; align-items:center; font-family:system-ui,sans-serif; font-size:.92rem; box-shadow:0 6px 24px rgba(0,0,0,.25); transition:transform .28s ease; z-index:60; max-width:calc(100vw - 24px); }
   .pop.show { transform:translate(-50%,0); }
@@ -113,13 +113,13 @@
     <div class="discover">
       <div>
         <h3>📸 Add a recipe</h3>
-        <p class="muted" style="margin:0 0 6px">Paste an Instagram link (and the caption, if you can). Claude turns it into a card here.</p>
+        <p class="muted" style="margin:0 0 6px">Paste an Instagram link (and the caption, if you can). We'll review it for the curated list.</p>
         <textarea id="pasteBox" placeholder="https://www.instagram.com/reel/...  plus caption text"></textarea>
         <div class="go"><button class="btn green" id="pasteBtn">Add it</button></div>
       </div>
       <div>
         <h3>🔎 Find me recipes</h3>
-        <p class="muted" style="margin:0 0 6px">Tell Claude what you're craving. It goes hunting for Italian-style ideas and adds the best few.</p>
+        <p class="muted" style="margin:0 0 6px">Tell us what you're craving. We'll find Italian-style ideas and add the best ones after review.</p>
         <input id="searchBox" placeholder="e.g. a fun salmon dinner">
         <div class="quick"><button class="chip" data-q="a fun salmon dinner">Salmon</button><button class="chip" data-q="shrimp, garlicky and quick">Shrimp</button><button class="chip" data-q="a one-pan chicken dinner">One-pan chicken</button><button class="chip" data-q="something on the grill">Grill night</button></div>
         <div class="go"><button class="btn red" id="searchBtn">Go find recipes</button></div>
@@ -219,7 +219,7 @@ if (!state.weekOf || state.weekOf < localISO(new Date())) state.weekOf = nextMon
 
 const $ = s => document.querySelector(s);
 function save(){ localStorage.setItem("cm-state", JSON.stringify(state)); }
-function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),2400); }
+function toast(msg, ms=2400){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),ms); }
 function picked(){ return state.slots.filter(Boolean); }
 function carbCount(){ return picked().filter(id => BY_ID[id].type==="carb").length; }
 function isNew(r){ return r.added && (Date.now()-new Date(r.added+"T00:00:00"))/864e5 <= 21; }
@@ -423,7 +423,7 @@ async function sendInbox(kind, text){
   try {
     const res = await fetch("/", { method:"POST", headers:{ "Content-Type":"application/x-www-form-urlencoded" }, body:new URLSearchParams(new FormData(f)).toString() });
     if (!res.ok) throw new Error(res.status);
-    toast(kind==="instagram" ? "Got it! Claude will add it tonight. 📸" : "On it! New ideas will show up tonight under New. 🔎");
+    toast("Thanks! A human will add your suggestion to the curated list shortly, if it's on theme. 🇮🇹", 5000);
     if (kind==="instagram") $("#pasteBox").value = ""; else $("#searchBox").value = "";
   } catch(e){ toast("Couldn't send right now. Try again in a moment."); }
 }
