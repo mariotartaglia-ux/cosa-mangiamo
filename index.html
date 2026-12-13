@@ -56,6 +56,9 @@
   .card .row { display:flex; gap:8px; margin-top:6px; }
   .card .row .btn { flex:1; padding:8px; font-size:.85rem; }
   .card .row .btn.like { flex:0 0 auto; min-width:58px; }
+  .modrow { border-top:1px dashed var(--line); padding-top:8px; align-items:center; }
+  .modst { flex:1; font:600 .85rem system-ui,sans-serif; }
+  .adminbar { background:#fdecc8; border:1px solid #e0b85a; border-radius:10px; padding:10px 14px; margin-bottom:12px; font:.9rem system-ui,sans-serif; }
   .btn.like.on { background:#fdecc8; border-color:#e0b85a; }
   aside { position:sticky; top:14px; align-self:start; background:#fff; border-radius:14px; padding:16px; box-shadow:0 1px 3px rgba(0,0,0,.08); font-family:system-ui,sans-serif; max-height:calc(100vh - 28px); overflow:auto; }
   aside h2 { font-family:Georgia,serif; margin:0 0 10px; font-size:1.3rem; }
@@ -191,9 +194,8 @@
 <script src="extra-recipes.js"></script>
 <script src="pending-recipes.js"></script>
 <script>
-// Drafts only show with ?preview=pending (for approving new recipes).
-if (new URLSearchParams(location.search).get("preview")==="pending")
-  (window.PENDING||[]).forEach(r => { if (!window.RECIPES.some(x=>x.id===r.id)) window.RECIPES.push({...r, pending:true}); });
+// Drafts are loaded but hidden until Mario approves them (see /api/moderation).
+(window.PENDING||[]).forEach(r => { if (!window.RECIPES.some(x=>x.id===r.id)) window.RECIPES.push({...r, pending:true}); });
 </script>
 <script>
 const DAYS = ["Mon","Tue","Wed","Thu","Fri"];
@@ -206,6 +208,14 @@ const COUNTABLE = ["", "cloves","bunch","bunches","sprigs","slices","can (796 ml
 
 let state = JSON.parse(localStorage.getItem("cm-state") || "null") || { slots:[null,null,null,null,null], servings:4, time:"18:30", duration:60, weekOf:null };
 let filter = "all";
+let MOD = {};
+const QS = new URLSearchParams(location.search);
+if (QS.get("admin")) localStorage.setItem("cm-admin", QS.get("admin"));
+const ADMIN_KEY = localStorage.getItem("cm-admin") || "";
+let isAdmin = false;
+const PREVIEW = QS.get("preview")==="pending";
+function modOf(r){ return r.pending ? (MOD[r.id]||{}).decision : "approve"; }
+function visible(r){ const m = modOf(r); return !r.pending || m==="approve" || ((isAdmin||PREVIEW) && m!=="reject") || (isAdmin && m==="reject"); }
 let likes = {};
 const myLikes = new Set(JSON.parse(localStorage.getItem("cm-likes") || "[]"));
 
@@ -227,7 +237,8 @@ function commons(f){ return "https://commons.wikimedia.org/wiki/File:" + encodeU
 
 function renderGrid(){
   const g = $("#grid"); g.innerHTML = "";
-  let list = RECIPES.filter(r => filter==="all" || filter==="popular" || (filter==="quick" ? r.time<30 : filter==="new" ? isNew(r) : r.type===filter));
+  let list = RECIPES.filter(visible).filter(r => filter==="all" || filter==="popular" || (filter==="quick" ? r.time<30 : filter==="new" ? isNew(r) : r.type===filter));
+  if (isAdmin||PREVIEW) list.sort((a,b) => (b.pending&&!modOf(b)) - (a.pending&&!modOf(a)));
   if (filter==="popular") list = list.filter(r => likes[r.id] > 0).sort((a,b) => (likes[b.id]||0) - (likes[a.id]||0));
   if (!list.length) g.innerHTML = '<p class="meta">No thumbs-ups yet. Tap 👍 on a dinner you love.</p>';
   list.forEach(r => {
@@ -235,13 +246,16 @@ function renderGrid(){
     const blocked = !on && (picked().length>=5 || (r.type==="carb" && carbCount()>=MAX_CARB));
     const el = document.createElement("div"); el.className = "card" + (on?" picked":"");
     el.innerHTML = `<div class="ph" style="background-image:url('${r.img}')"><span class="badge ${r.type}">${r.type==="carb"?"Pasta / rice":"Protein"}</span>
-      ${r.pending?'<span class="badge new" style="background:#c98a1b">Pending</span>':isNew(r)?'<span class="badge new">New</span>':''}
+      ${r.pending&&modOf(r)!=="approve"?`<span class="badge new" style="background:${modOf(r)==="reject"?"#777":"#c98a1b"}">${modOf(r)==="reject"?"Rejected":"Pending"}</span>`:isNew(r)?'<span class="badge new">New</span>':''}
       <a class="credit" href="${r.source || commons(r.file)}" target="_blank" rel="noopener">${r.source ? "source" : "photo: Wikimedia"}</a></div>
       <div class="body"><h3>${r.name}</h3><div class="meta">${r.region} · ${r.time} min · with ${r.side.toLowerCase()}</div>
       <div class="tag">${r.tag}</div>
       <div class="row"><button class="btn ghost like ${myLikes.has(r.id)?"on":""}" data-like="${r.id}" title="Thumbs up">👍 ${likes[r.id]||""}</button>
       <button class="btn ghost" data-view="${r.id}">Recipe</button>
-      <button class="btn ${on?"ghost":"green"}" data-pick="${r.id}" ${blocked?"disabled":""}>${on?"Remove":"Add to week"}</button></div></div>`;
+      <button class="btn ${on?"ghost":"green"}" data-pick="${r.id}" ${blocked?"disabled":""}>${on?"Remove":"Add to week"}</button></div>
+      ${isAdmin&&r.pending ? (modOf(r) ? `<div class="row modrow"><span class="modst">${modOf(r)==="approve"?"✅ Approved · live":"✖ Rejected · hidden"}</span><button class="btn ghost" data-mod="undo" data-id="${r.id}">Undo</button></div>`
+        : `<div class="row modrow"><button class="btn green" data-mod="approve" data-id="${r.id}">✅ Approve</button><button class="btn red" data-mod="reject" data-id="${r.id}">✖ Reject</button></div>`) : ""}
+      </div>`;
     g.appendChild(el);
   });
 }
@@ -285,7 +299,7 @@ function showAdded(msg){
 }
 function goWeek(){ $("#addedPop").classList.remove("show"); $("#week").scrollIntoView({behavior:"smooth", block:"start"}); }
 
-function surprise(){
+function surprise(){ const RECIPES = window.RECIPES.filter(r => !r.pending || modOf(r)==="approve");
   const shuffle = a => a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
   const p = shuffle(RECIPES.filter(r=>r.type==="protein" && r.time<=60));
   const c = shuffle(RECIPES.filter(r=>r.type==="carb" && r.time<=40));
@@ -433,6 +447,7 @@ document.addEventListener("click", e => {
   const t = e.target.closest("button"); if (!t) return;
   if (t.dataset.pick){ toggle(t.dataset.pick); if ($("#recipeDlg").open) $("#recipeDlg").close(); }
   else if (t.dataset.like) toggleLike(t.dataset.like);
+  else if (t.dataset.mod) moderate(t.dataset.id, t.dataset.mod);
   else if (t.dataset.view) viewRecipe(t.dataset.view);
   else if (t.dataset.rm) { state.slots[+t.dataset.rm]=null; render(); }
   else if (t.dataset.up) { const i=+t.dataset.up, j=(i+4)%5; [state.slots[i],state.slots[j]]=[state.slots[j],state.slots[i]]; render(); }
@@ -471,8 +486,30 @@ async function toggleLike(id){
 $("#seeWeek").onclick = goWeek;
 $("#weekPill").onclick = goWeek;
 new IntersectionObserver(([e]) => $("#weekPill").classList.toggle("hide", e.isIntersecting), {threshold:0.15}).observe($("#week"));
+async function loadMod(){
+  try { const r = await fetch("/api/moderation", {cache:"no-store"}); if (r.ok) MOD = await r.json(); } catch {}
+  if (ADMIN_KEY) {
+    try { const r = await fetch("/api/moderation", {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({key:ADMIN_KEY, decision:"check"})}); isAdmin = r.ok; } catch {}
+    if (!isAdmin) localStorage.removeItem("cm-admin");
+  }
+  if (isAdmin) {
+    const waiting = RECIPES.filter(r => r.pending && !modOf(r)).length;
+    let bar = $("#adminbar"); if (!bar) { bar = document.createElement("div"); bar.id="adminbar"; bar.className="adminbar"; $("#grid").before(bar); }
+    bar.textContent = `Review mode: ${waiting} draft${waiting===1?"":"s"} waiting. Approve puts a recipe on the site for everyone; reject hides it.`;
+  }
+  renderGrid();
+}
+async function moderate(id, decision){
+  try {
+    const r = await fetch("/api/moderation", {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({key:ADMIN_KEY, id, decision})});
+    if (!r.ok) throw 0; MOD = await r.json();
+    toast(decision==="approve" ? "Approved. It's live for everyone. ✅" : decision==="reject" ? "Rejected. Hidden from the site." : "Undone. Back to pending.");
+    loadMod();
+  } catch { toast("Couldn't save that. Try again."); }
+}
 render();
 loadLikes();
+loadMod();
 const deep = new URLSearchParams(location.search).get("recipe");
 if (deep && BY_ID[deep]) viewRecipe(deep);
 </script>
