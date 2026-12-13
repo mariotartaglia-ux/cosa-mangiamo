@@ -58,6 +58,7 @@
   .card .row .btn.like { flex:0 0 auto; min-width:58px; }
   .modrow { border-top:1px dashed var(--line); padding-top:8px; align-items:center; }
   .modst { flex:1; font:600 .85rem system-ui,sans-serif; }
+  body.reviewing .discover, body.reviewing .filters { display:none; }
   .adminbar { background:#fdecc8; border:1px solid #e0b85a; border-radius:10px; padding:10px 14px; margin-bottom:12px; font:.9rem system-ui,sans-serif; }
   .btn.like.on { background:#fdecc8; border-color:#e0b85a; }
   aside { position:sticky; top:14px; align-self:start; background:#fff; border-radius:14px; padding:16px; box-shadow:0 1px 3px rgba(0,0,0,.08); font-family:system-ui,sans-serif; max-height:calc(100vh - 28px); overflow:auto; }
@@ -214,6 +215,7 @@ if (QS.get("admin")) localStorage.setItem("cm-admin", QS.get("admin"));
 const ADMIN_KEY = localStorage.getItem("cm-admin") || "";
 let isAdmin = false;
 const PREVIEW = QS.get("preview")==="pending";
+let draftsOnly = true; // review link opens on drafts only
 function modOf(r){ return r.pending ? (MOD[r.id]||{}).decision : "approve"; }
 function visible(r){ const m = modOf(r); return !r.pending || m==="approve" || ((isAdmin||PREVIEW) && m!=="reject") || (isAdmin && m==="reject"); }
 let likes = {};
@@ -237,10 +239,13 @@ function commons(f){ return "https://commons.wikimedia.org/wiki/File:" + encodeU
 
 function renderGrid(){
   const g = $("#grid"); g.innerHTML = "";
-  let list = RECIPES.filter(visible).filter(r => filter==="all" || filter==="popular" || (filter==="quick" ? r.time<30 : filter==="new" ? isNew(r) : r.type===filter));
+  const reviewing = (isAdmin||PREVIEW) && draftsOnly;
+  document.body.classList.toggle("reviewing", reviewing);
+  let list = reviewing ? RECIPES.filter(r => r.pending && visible(r))
+    : RECIPES.filter(visible).filter(r => filter==="all" || filter==="popular" || (filter==="quick" ? r.time<30 : filter==="new" ? isNew(r) : r.type===filter));
   if (isAdmin||PREVIEW) list.sort((a,b) => (b.pending&&!modOf(b)) - (a.pending&&!modOf(a)));
   if (filter==="popular") list = list.filter(r => likes[r.id] > 0).sort((a,b) => (likes[b.id]||0) - (likes[a.id]||0));
-  if (!list.length) g.innerHTML = '<p class="meta">No thumbs-ups yet. Tap 👍 on a dinner you love.</p>';
+  if (!list.length) g.innerHTML = reviewing ? '<p class="meta">No drafts right now. 🎉</p>' : '<p class="meta">No thumbs-ups yet. Tap 👍 on a dinner you love.</p>';
   list.forEach(r => {
     const on = state.slots.includes(r.id);
     const blocked = !on && (picked().length>=5 || (r.type==="carb" && carbCount()>=MAX_CARB));
@@ -492,10 +497,11 @@ async function loadMod(){
     try { const r = await fetch("/api/moderation", {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({key:ADMIN_KEY, decision:"check"})}); isAdmin = r.ok; } catch {}
     if (!isAdmin) localStorage.removeItem("cm-admin");
   }
-  if (isAdmin) {
+  if (isAdmin || PREVIEW) {
     const waiting = RECIPES.filter(r => r.pending && !modOf(r)).length;
-    let bar = $("#adminbar"); if (!bar) { bar = document.createElement("div"); bar.id="adminbar"; bar.className="adminbar"; $("#grid").before(bar); }
-    bar.textContent = `Review mode: ${waiting} draft${waiting===1?"":"s"} waiting. Approve puts a recipe on the site for everyone; reject hides it.`;
+    let bar = $("#adminbar"); if (!bar) { bar = document.createElement("div"); bar.id="adminbar"; bar.className="adminbar"; $("main").prepend(bar); }
+    bar.innerHTML = `<b>Review mode:</b> ${waiting} draft${waiting===1?"":"s"} waiting. ${isAdmin?"Approve puts a recipe on the site for everyone; reject hides it.":""} <button class="btn ghost" id="draftToggle" style="margin-left:6px">${draftsOnly?"Show all recipes":"Show drafts only"}</button>`;
+    $("#draftToggle").onclick = () => { draftsOnly = !draftsOnly; loadMod(); window.scrollTo(0,0); };
   }
   renderGrid();
 }
