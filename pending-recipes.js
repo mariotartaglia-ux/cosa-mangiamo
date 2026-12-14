@@ -3,131 +3,6 @@
 // Approve: move the object into extra-recipes.js (set added to the approval date). Reject: delete it here.
 window.PENDING = [
  {
-  "id": "carne-pizzaiola",
-  "name": "Carne alla Pizzaiola",
-  "region": "Campania",
-  "type": "protein",
-  "time": 30,
-  "added": "2026-12-13",
-  "tag": "Naples' 'pizza-maker's' cutlets: thin beef simmered in tomato, garlic and oregano, finished under melting mozzarella.",
-  "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/49/Carne_pizzaiola_3126.jpg/960px-Carne_pizzaiola_3126.jpg",
-  "file": "Carne_pizzaiola_3126.jpg",
-  "side": "Sautéed escarole or crusty bread",
-  "ing": [
-   [
-    "thin beef cutlets (top round)",
-    800,
-    "g",
-    "meat"
-   ],
-   [
-    "crushed tomatoes",
-    1,
-    "can (796 ml)",
-    "pantry"
-   ],
-   [
-    "garlic",
-    3,
-    "cloves",
-    "produce"
-   ],
-   [
-    "dried oregano",
-    1,
-    "tsp",
-    "staple"
-   ],
-   [
-    "fresh mozzarella",
-    250,
-    "g",
-    "dairy"
-   ],
-   [
-    "fresh basil",
-    1,
-    "bunch",
-    "produce"
-   ],
-   [
-    "olive oil",
-    3,
-    "tbsp",
-    "staple"
-   ]
-  ],
-  "steps": [
-   "Season the cutlets and sear them quickly in olive oil, 1 min a side. Set aside.",
-   "In the same pan soften sliced garlic, add the tomatoes and oregano, salt, and simmer 10 min.",
-   "Return the cutlets, spoon sauce over and simmer 5 min until tender.",
-   "Top with torn mozzarella, cover 2–3 min until melted, and finish with basil."
-  ]
- },
- {
-  "id": "parmigiana-melanzane",
-  "name": "Parmigiana di Melanzane",
-  "region": "Campania & Sicily",
-  "type": "protein",
-  "time": 75,
-  "added": "2026-12-13",
-  "tag": "The vegetarian classic: layers of fried eggplant, tomato sauce, mozzarella and lots of parmigiano, baked until bubbling.",
-  "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/Parmigiana_di_melanzane.jpg/960px-Parmigiana_di_melanzane.jpg",
-  "file": "Parmigiana_di_melanzane.jpg",
-  "side": "Green salad",
-  "ing": [
-   [
-    "eggplant",
-    3,
-    "large",
-    "produce"
-   ],
-   [
-    "tomato passata",
-    700,
-    "ml",
-    "pantry"
-   ],
-   [
-    "fresh mozzarella",
-    400,
-    "g",
-    "dairy"
-   ],
-   [
-    "parmigiano reggiano",
-    150,
-    "g",
-    "dairy"
-   ],
-   [
-    "fresh basil",
-    1,
-    "bunch",
-    "produce"
-   ],
-   [
-    "garlic",
-    2,
-    "cloves",
-    "produce"
-   ],
-   [
-    "olive oil",
-    0.5,
-    "cup",
-    "staple"
-   ]
-  ],
-  "steps": [
-   "Slice the eggplant 1 cm thick, salt for 20 min, pat dry.",
-   "Fry or brush with oil and roast at 220°C until golden, about 20 min.",
-   "Simmer the passata with garlic and basil for 10 min.",
-   "Layer sauce, eggplant, mozzarella and parmigiano 3–4 times, ending with sauce and parmigiano.",
-   "Bake at 200°C for 30 min. Rest 10 min before cutting."
-  ]
- },
- {
   "id": "scaloppine-marsala",
   "name": "Scaloppine di Vitello al Marsala",
   "region": "Sicily",
@@ -135,8 +10,8 @@ window.PENDING = [
   "time": 20,
   "added": "2026-12-13",
   "tag": "Thin veal slices dusted in flour, seared fast and glazed in a sweet, glossy Marsala and butter pan sauce.",
-  "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/58/Veal_scaloppine.jpg/960px-Veal_scaloppine.jpg",
-  "file": "Veal_scaloppine.jpg",
+  "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Chicken_Marsala.jpg/960px-Chicken_Marsala.jpg",
+  "file": "Chicken_Marsala.jpg",
   "side": "Garlic green beans",
   "ing": [
    [
@@ -190,33 +65,117 @@ window.PENDING = [
   ]
  },
  {
-  "id": "scaloppine-pollo-funghi",
-  "name": "Scaloppine di Pollo ai Funghi",
-  "region": "Northern Italy",
+  "id": "merluzzo-forno-patate",
+  "name": "Merluzzo al Forno con Patate",
+  "region": "Liguria & Southern Italy",
   "type": "protein",
-  "time": 25,
-  "added": "2026-12-13",
-  "tag": "Pounded chicken breast in a creamy mushroom, white wine and thyme pan sauce. Fast and very weeknight.",
-  "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b3/Scaloppine_di_Pollo_ai_Funghi_Champignon.jpg/960px-Scaloppine_di_Pollo_ai_Funghi_Champignon.jpg",
-  "file": "Scaloppine_di_Pollo_ai_Funghi_Champignon.jpg",
-  "side": "Roasted potatoes or sautéed spinach",
+  "time": 45,
+  "tag": "Cod fillets baked over thin, crisp-edged potatoes with cherry tomatoes, olives, garlic and parsley. One tray.",
+  "file": "Merluzzo_al_Forno_con_le_Patate.jpg",
+  "side": "Green salad",
   "ing": [
    [
-    "chicken breasts",
-    700,
+    "cod fillets",
+    800,
     "g",
     "meat"
    ],
    [
-    "cremini mushrooms",
-    400,
+    "yellow potatoes",
+    700,
     "g",
     "produce"
    ],
    [
-    "flour",
-    0.25,
+    "cherry tomatoes",
+    1,
+    "pint",
+    "produce"
+   ],
+   [
+    "pitted black olives",
+    0.5,
     "cup",
+    "pantry"
+   ],
+   [
+    "garlic",
+    3,
+    "cloves",
+    "produce"
+   ],
+   [
+    "fresh parsley",
+    1,
+    "bunch",
+    "produce"
+   ],
+   [
+    "lemon",
+    1,
+    "",
+    "produce"
+   ],
+   [
+    "olive oil",
+    4,
+    "tbsp",
+    "staple"
+   ]
+  ],
+  "steps": [
+   "Heat the oven to 220°C. Slice the potatoes thin, toss with oil, salt and garlic, and roast in one layer for 20 min.",
+   "Season the cod with salt, pepper and lemon zest.",
+   "Nestle the cod on the potatoes with halved tomatoes and olives, drizzle with oil.",
+   "Bake 12–15 min until the cod flakes. Finish with parsley and lemon juice."
+  ],
+  "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/28/Merluzzo_al_Forno_con_le_Patate.jpg/960px-Merluzzo_al_Forno_con_le_Patate.jpg",
+  "added": "2026-12-14"
+ },
+ {
+  "id": "merluzzo-guazzetto",
+  "name": "Merluzzo in Guazzetto",
+  "region": "Campania & Puglia",
+  "type": "protein",
+  "time": 25,
+  "tag": "Cod gently simmered in a light tomato broth with capers, olives and chili. Mop it up with bread.",
+  "file": "Merluzzo_in_Guazzetto.jpg",
+  "side": "Crusty bread",
+  "ing": [
+   [
+    "cod fillets",
+    800,
+    "g",
+    "meat"
+   ],
+   [
+    "cherry tomatoes",
+    2,
+    "pint",
+    "produce"
+   ],
+   [
+    "capers",
+    2,
+    "tbsp",
+    "pantry"
+   ],
+   [
+    "pitted black olives",
+    0.5,
+    "cup",
+    "pantry"
+   ],
+   [
+    "garlic",
+    3,
+    "cloves",
+    "produce"
+   ],
+   [
+    "chili flakes",
+    0.5,
+    "tsp",
     "staple"
    ],
    [
@@ -226,47 +185,25 @@ window.PENDING = [
     "wine"
    ],
    [
-    "chicken broth",
-    0.5,
-    "cup",
-    "pantry"
-   ],
-   [
-    "35% cream",
-    0.33,
-    "cup",
-    "dairy"
-   ],
-   [
-    "garlic",
-    2,
-    "cloves",
+    "fresh parsley",
+    1,
+    "bunch",
     "produce"
-   ],
-   [
-    "fresh thyme",
-    4,
-    "sprigs",
-    "produce"
-   ],
-   [
-    "butter",
-    2,
-    "tbsp",
-    "dairy"
    ],
    [
     "olive oil",
-    2,
+    3,
     "tbsp",
     "staple"
    ]
   ],
   "steps": [
-   "Slice the breasts in half horizontally and pound thin. Season and dust with flour.",
-   "Sear in oil until golden, 2–3 min a side. Set aside.",
-   "Add butter, sliced mushrooms, garlic and thyme; cook until browned.",
-   "Deglaze with wine, add broth and cream and simmer 3 min. Return the chicken for 2 min and serve."
-  ]
+   "Warm oil with sliced garlic and chili in a wide pan.",
+   "Add halved tomatoes, cook 5 min until they burst, then add wine, capers and olives and simmer 3 min.",
+   "Lay the seasoned cod in the sauce, cover and simmer gently 8–10 min.",
+   "Scatter parsley and serve with bread for the broth."
+  ],
+  "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Merluzzo_in_Guazzetto.jpg/960px-Merluzzo_in_Guazzetto.jpg",
+  "added": "2026-12-14"
  }
 ];
