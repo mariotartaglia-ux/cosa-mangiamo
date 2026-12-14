@@ -264,8 +264,11 @@ function renderGrid(){
       <button class="btn ${on?"ghost":"green"}" data-pick="${r.id}" ${blocked?"disabled":""}>${on?"Remove":"Add to week"}</button></div>
       ${isAdmin&&modOf(r)==="remove" ? `<div class="row modrow"><span class="modst">🗑 Removed · hidden</span><button class="btn ghost" data-mod="undo" data-id="${r.id}">Undo</button></div>`
         : isAdmin&&!r.pending ? `<div class="row modrow"><button class="btn ghost" data-mod="remove" data-id="${r.id}">🗑 Remove from list</button></div>`
-        : isAdmin&&r.pending ? (modOf(r) ? `<div class="row modrow"><span class="modst">${modOf(r)==="approve"?"✅ Approved · live":"✖ Rejected · hidden"}</span><button class="btn ghost" data-mod="undo" data-id="${r.id}">Undo</button></div>`
+        : ""}
+      ${isAdmin&&r.pending ? (modOf(r) ? `<div class="row modrow"><span class="modst">${modOf(r)==="approve"?"✅ Approved · live":"✖ Rejected · hidden"}</span><button class="btn ghost" data-mod="undo" data-id="${r.id}">Undo</button></div>`
         : `<div class="row modrow"><button class="btn green" data-mod="approve" data-id="${r.id}">✅ Approve</button><button class="btn red" data-mod="reject" data-id="${r.id}">✖ Reject</button></div>`) : ""}
+      ${isAdmin ? ((MOD._photo||{})[r.id] ? `<div class="row modrow" style="border-top:0;padding-top:0"><span class="modst">🖼 New photo requested</span><button class="btn ghost" data-mod="photo-undo" data-id="${r.id}">Cancel</button></div>`
+        : `<div class="row modrow" style="border-top:0;padding-top:0"><button class="btn ghost" data-mod="photo" data-id="${r.id}">🖼 Different photo</button></div>`) : ""}
       </div>`;
     g.appendChild(el);
   });
@@ -515,7 +518,7 @@ async function moderate(id, decision){
   try {
     const r = await fetch("/api/moderation", {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({key:ADMIN_KEY, id, decision})});
     if (!r.ok) throw 0; MOD = await r.json();
-    toast(decision==="approve" ? "Approved. It's live for everyone. ✅" : decision==="reject" ? "Rejected. Hidden from the site." : decision==="remove" ? "Removed from the list. Undo brings it back." : "Undone. Back to pending.");
+    toast(decision==="approve" ? "Approved. It's live for everyone. ✅" : decision==="reject" ? "Rejected. Hidden from the site." : decision==="remove" ? "Removed from the list. Undo brings it back." : decision==="photo" ? "Got it. A new photo will be found tonight. 🖼" : decision==="photo-undo" ? "Photo request cancelled." : "Undone. Back to pending.");
     loadMod();
   } catch { toast("Couldn't save that. Try again."); }
 }
