@@ -22,7 +22,7 @@ window.PENDING = [
    ],
    [
     "crushed tomatoes",
-    "1",
+    1,
     "can (796 ml)",
     "pantry"
    ],
