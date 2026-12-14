@@ -51,7 +51,7 @@
   .grid.compact .tag, .grid.compact .meta .long, .grid.compact [data-view].btn, .grid.compact .credit { display:none; }
   .grid.compact .card .row { gap:6px; margin-top:4px; }
   .grid.compact .card .row .btn { padding:7px 4px; font-size:.78rem; }
-  .grid.compact .card .row .btn.like { min-width:44px; }
+  .grid.compact .card .row .btn.like, .grid.compact .card .row .btn.share { min-width:36px; }
   .grid.compact .badge { top:6px; left:6px; font-size:.68rem; padding:3px 7px; }
   .grid.compact .badge.new { left:auto; right:6px; }
   .card h3[data-view], .card .ph[data-view] { cursor:pointer; }
@@ -74,6 +74,7 @@
   .card .row { display:flex; gap:8px; margin-top:6px; }
   .card .row .btn { flex:1; padding:8px; font-size:.85rem; }
   .card .row .btn.like { flex:0 0 auto; min-width:58px; }
+  .card .row .btn.share { flex:0 0 auto; min-width:44px; }
   .modrow { border-top:1px dashed var(--line); padding-top:8px; align-items:center; }
   .modst { flex:1; font:600 .85rem system-ui,sans-serif; }
   body.reviewing .discover, body.reviewing .filters, body.reviewing .findbar { display:none; }
@@ -294,6 +295,7 @@ function renderGrid(){
       <div class="tag">${r.tag}</div>
       <div class="row"><button class="btn ghost like ${myLikes.has(r.id)?"on":""}" data-like="${r.id}" title="Thumbs up">👍 ${likes[r.id]||""}</button>
       <button class="btn ghost" data-view="${r.id}">Recipe</button>
+      <button class="btn ghost share" data-share="${r.id}" title="Share this recipe" aria-label="Share">📤</button>
       <button class="btn ${on?"ghost":"green"}" data-pick="${r.id}" ${blocked?"disabled":""}>${on?"Remove":"Add to week"}</button></div>
       ${isAdmin&&modOf(r)==="remove" ? `<div class="row modrow"><span class="modst">🗑 Removed · hidden</span><button class="btn ghost" data-mod="undo" data-id="${r.id}">Undo</button></div>`
         : isAdmin&&!r.pending ? `<div class="row modrow"><button class="btn ghost" data-mod="remove" data-id="${r.id}">🗑 Remove from list</button></div>`
@@ -411,6 +413,13 @@ function showList(){
 }
 
 // ---------- recipe dialog ----------
+async function shareRecipe(id){
+  const r = BY_ID[id]; const url = location.origin + "/?recipe=" + encodeURIComponent(id);
+  const data = { title: r.name, text: `${r.name}: ${r.tag}`, url };
+  if (navigator.share) { try { await navigator.share(data); } catch {} return; }
+  try { await navigator.clipboard.writeText(url); toast("Link copied. Paste it anywhere to share. 📋"); }
+  catch { prompt("Copy this link:", url); }
+}
 function viewRecipe(id){
   const r = BY_ID[id]; const sc = scale(); const d = $("#recipeDlg");
   d.innerHTML = `<img class="dlg-img" src="${r.img}" alt="${r.name}"><div class="dlg-body"><h2>${r.name}</h2>
@@ -418,6 +427,7 @@ function viewRecipe(id){
     <h4>Ingredients</h4><ul>${r.ing.map(([n,q,u])=>`<li>${n}: ${fmtQty(COUNTABLE.includes(u)?Math.ceil(q*sc-0.01):q*sc,u)}</li>`).join("")}</ul>
     <h4>Method</h4><ol>${r.steps.map(s=>`<li>${s}</li>`).join("")}</ol>
     <div style="display:flex;gap:8px"><button class="btn green" data-pick="${r.id}">${state.slots.includes(r.id)?"Remove from week":"Add to week"}</button>
+    <button class="btn ghost" data-share="${r.id}">📤 Share</button>
     <button class="btn ghost" onclick="recipeDlg.close()">Close</button></div></div>`;
   d.showModal();
 }
@@ -495,6 +505,7 @@ document.addEventListener("click", e => {
   const t = e.target.closest("button, [data-view]"); if (!t) return;
   if (t.dataset.pick){ toggle(t.dataset.pick); if ($("#recipeDlg").open) $("#recipeDlg").close(); }
   else if (t.dataset.like) toggleLike(t.dataset.like);
+  else if (t.dataset.share) shareRecipe(t.dataset.share);
   else if (t.dataset.mod) moderate(t.dataset.id, t.dataset.mod);
   else if (t.dataset.view) viewRecipe(t.dataset.view);
   else if (t.dataset.rm) { state.slots[+t.dataset.rm]=null; render(); }
