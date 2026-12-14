@@ -37,6 +37,24 @@
   .filters { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; font-family:system-ui,sans-serif; align-items:center; }
   .chip { border:1px solid var(--line); background:#fff; border-radius:999px; padding:7px 14px; cursor:pointer; font-size:.9rem; }
   .chip.on { background:var(--ink); color:#fff; border-color:var(--ink); }
+  main { min-width:0; }
+  .findbar { display:flex; gap:8px; margin-bottom:10px; font-family:system-ui,sans-serif; align-items:center; }
+  .findbar input { flex:1; min-width:0; height:42px; box-sizing:border-box; padding:0 14px; border:1px solid var(--line); border-radius:999px; font:16px system-ui,sans-serif; background:#fff; -webkit-appearance:none; }
+  .findbar .btn { white-space:nowrap; padding:9px 12px; }
+  .findbar .btn.on { background:var(--ink); color:#fff; border-color:var(--ink); }
+  .filters .chip { white-space:nowrap; }
+  @media (max-width:700px){ .filters { flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; padding-bottom:4px; scrollbar-width:none; } .filters::-webkit-scrollbar{ display:none; } .findbar .lbl{ display:none; } }
+  .grid.compact { grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:10px; }
+  .grid.compact .card .ph { aspect-ratio:1/1; }
+  .grid.compact .card .body { padding:8px 10px 10px; gap:3px; }
+  .grid.compact .card h3 { font-size:.95rem; line-height:1.2; }
+  .grid.compact .tag, .grid.compact .meta .long, .grid.compact [data-view].btn, .grid.compact .credit { display:none; }
+  .grid.compact .card .row { gap:6px; margin-top:4px; }
+  .grid.compact .card .row .btn { padding:7px 4px; font-size:.78rem; }
+  .grid.compact .card .row .btn.like { min-width:44px; }
+  .grid.compact .badge { top:6px; left:6px; font-size:.68rem; padding:3px 7px; }
+  .grid.compact .badge.new { left:auto; right:6px; }
+  .card h3[data-view], .card .ph[data-view] { cursor:pointer; }
   .btn { border:0; border-radius:10px; padding:10px 14px; cursor:pointer; font-family:system-ui,sans-serif; font-size:.95rem; font-weight:600; }
   .btn.red { background:var(--red); color:#fff; } .btn.green { background:var(--green); color:#fff; }
   .btn.ghost { background:#fff; border:1px solid var(--line); color:var(--ink); }
@@ -58,7 +76,7 @@
   .card .row .btn.like { flex:0 0 auto; min-width:58px; }
   .modrow { border-top:1px dashed var(--line); padding-top:8px; align-items:center; }
   .modst { flex:1; font:600 .85rem system-ui,sans-serif; }
-  body.reviewing .discover, body.reviewing .filters { display:none; }
+  body.reviewing .discover, body.reviewing .filters, body.reviewing .findbar { display:none; }
   .adminbar { background:#fdecc8; border:1px solid #e0b85a; border-radius:10px; padding:10px 14px; margin-bottom:12px; font:.9rem system-ui,sans-serif; }
   .btn.like.on { background:#fdecc8; border-color:#e0b85a; }
   aside { position:sticky; top:14px; align-self:start; background:#fff; border-radius:14px; padding:16px; box-shadow:0 1px 3px rgba(0,0,0,.08); font-family:system-ui,sans-serif; max-height:calc(100vh - 28px); overflow:auto; }
@@ -133,15 +151,23 @@
         <div class="go"><button class="btn red" id="searchBtn">Go find recipes</button></div>
       </div>
     </div>
+    <div class="findbar">
+      <input id="find" type="search" placeholder="🔍 Search: cod, lemon, sausage…" autocomplete="off">
+      <button class="btn ghost" id="compactBtn" title="Smaller cards">▦ <span class="lbl">Compact</span></button>
+      <button class="btn ghost" id="surprise" title="Surprise me">🎲 <span class="lbl">Surprise me</span></button>
+    </div>
     <div class="filters">
       <button class="chip on" data-f="all">All</button>
-      <button class="chip" data-f="protein">Protein</button>
-      <button class="chip" data-f="carb">Pasta &amp; rice</button>
-      <button class="chip" data-f="quick">Under 30 min</button>
-      <button class="chip" data-f="new">New</button>
+      <button class="chip" data-f="beef">🥩 Beef &amp; veal</button>
+      <button class="chip" data-f="chicken">🍗 Chicken</button>
+      <button class="chip" data-f="pork">🐖 Pork</button>
+      <button class="chip" data-f="fish">🐟 Fish</button>
+      <button class="chip" data-f="lamb">🐑 Lamb</button>
+      <button class="chip" data-f="veg">🥦 Veggie</button>
+      <button class="chip" data-f="carb">🍝 Pasta &amp; rice</button>
+      <button class="chip" data-f="quick">⏱ Under 30 min</button>
+      <button class="chip" data-f="new">✨ New</button>
       <button class="chip" data-f="popular">👍 Popular</button>
-      <span style="flex:1"></span>
-      <button class="btn ghost" id="surprise">🎲 Surprise me</button>
     </div>
     <div class="grid" id="grid"></div>
   </main>
@@ -241,23 +267,30 @@ function carbCount(){ return picked().filter(id => BY_ID[id].type==="carb").leng
 function isNew(r){ return r.added && (Date.now()-new Date(r.added+"T00:00:00"))/864e5 <= 21; }
 function commons(f){ return "https://commons.wikimedia.org/wiki/File:" + encodeURIComponent(f.replace(/ /g,"_")); }
 
+const PROT_RX = [["chicken",/chicken|pollo/],["fish",/fish|salmon|cod|shrimp|clam|mussel|tuna|seafood|prawn|swordfish/],["lamb",/lamb|abbacchio/],["beef",/beef|veal|steak|striploin|chuck|sirloin|ribeye/],["pork",/pork|sausage|guanciale|pancetta|speck|prosciutto|salami/]];
+function protOf(r){ if (r.protein) return r.protein; const m = r.ing.filter(i => i[3]==="meat"||i[3]==="deli").map(i => i[0].toLowerCase());
+  if (!m.length) return "veg"; for (const x of m) for (const [k,rx] of PROT_RX) if (rx.test(x)) return k; return "veg"; }
+const norm = s => String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+let findQ = "";
+function matchesFind(r){ if (!findQ) return true; const hay = norm([r.name,r.tag,r.region,r.side,...r.ing.map(i=>i[0])].join(" ")); return norm(findQ).split(/\s+/).filter(Boolean).every(w => hay.includes(w)); }
+function passFilter(r){ return filter==="all" || filter==="popular" || (filter==="quick" ? r.time<30 : filter==="new" ? isNew(r) : filter==="carb" ? r.type==="carb" : protOf(r)===filter); }
 function renderGrid(){
   const g = $("#grid"); g.innerHTML = "";
   const reviewing = (isAdmin||PREVIEW) && draftsOnly;
   document.body.classList.toggle("reviewing", reviewing);
   let list = reviewing ? RECIPES.filter(r => r.pending && visible(r))
-    : RECIPES.filter(visible).filter(r => filter==="all" || filter==="popular" || (filter==="quick" ? r.time<30 : filter==="new" ? isNew(r) : r.type===filter));
+    : RECIPES.filter(visible).filter(passFilter).filter(matchesFind);
   if (isAdmin||PREVIEW) list.sort((a,b) => (b.pending&&!modOf(b)) - (a.pending&&!modOf(a)));
   if (filter==="popular") list = list.filter(r => likes[r.id] > 0).sort((a,b) => (likes[b.id]||0) - (likes[a.id]||0));
-  if (!list.length) g.innerHTML = reviewing ? '<p class="meta">No drafts right now. 🎉</p>' : '<p class="meta">No thumbs-ups yet. Tap 👍 on a dinner you love.</p>';
+  if (!list.length) g.innerHTML = reviewing ? '<p class="meta">No drafts right now. 🎉</p>' : (filter==="popular"&&!findQ) ? '<p class="meta">No thumbs-ups yet. Tap 👍 on a dinner you love.</p>' : `<p class="meta">Nothing matches${findQ?` "${findQ.replace(/[<>&"]/g,"")}"`:""} here yet. Try another filter, or ask for it in 🔎 Find me recipes above.</p>`;
   list.forEach(r => {
     const on = state.slots.includes(r.id);
     const blocked = !on && (picked().length>=5 || (r.type==="carb" && carbCount()>=MAX_CARB));
     const el = document.createElement("div"); el.className = "card" + (on?" picked":"");
-    el.innerHTML = `<div class="ph" style="background-image:url('${r.img}')"><span class="badge ${r.type}">${r.type==="carb"?"Pasta / rice":"Protein"}</span>
+    el.innerHTML = `<div class="ph" data-view="${r.id}" style="background-image:url('${r.img}')"><span class="badge ${r.type}">${r.type==="carb"?"Pasta / rice":"Protein"}</span>
       ${modOf(r)==="remove"?'<span class="badge new" style="background:#777">Removed</span>':r.pending&&modOf(r)!=="approve"?`<span class="badge new" style="background:${modOf(r)==="reject"?"#777":"#c98a1b"}">${modOf(r)==="reject"?"Rejected":"Pending"}</span>`:isNew(r)?'<span class="badge new">New</span>':''}
       <a class="credit" href="${r.source || commons(r.file)}" target="_blank" rel="noopener">${r.source ? "source" : "photo: Wikimedia"}</a></div>
-      <div class="body"><h3>${r.name}</h3><div class="meta">${r.region} · ${r.time} min · with ${r.side.toLowerCase()}</div>
+      <div class="body"><h3 data-view="${r.id}">${r.name}</h3><div class="meta"><span class="long">${r.region} · </span>${r.time} min<span class="long"> · with ${r.side.toLowerCase()}</span></div>
       <div class="tag">${r.tag}</div>
       <div class="row"><button class="btn ghost like ${myLikes.has(r.id)?"on":""}" data-like="${r.id}" title="Thumbs up">👍 ${likes[r.id]||""}</button>
       <button class="btn ghost" data-view="${r.id}">Recipe</button>
@@ -458,7 +491,8 @@ async function sendInbox(kind, text){
 
 // ---------- events ----------
 document.addEventListener("click", e => {
-  const t = e.target.closest("button"); if (!t) return;
+  if (e.target.closest("a")) return;
+  const t = e.target.closest("button, [data-view]"); if (!t) return;
   if (t.dataset.pick){ toggle(t.dataset.pick); if ($("#recipeDlg").open) $("#recipeDlg").close(); }
   else if (t.dataset.like) toggleLike(t.dataset.like);
   else if (t.dataset.mod) moderate(t.dataset.id, t.dataset.mod);
@@ -467,9 +501,13 @@ document.addEventListener("click", e => {
   else if (t.dataset.up) { const i=+t.dataset.up, j=(i+4)%5; [state.slots[i],state.slots[j]]=[state.slots[j],state.slots[i]]; render(); }
   else if (t.dataset.down) { const i=+t.dataset.down, j=(i+1)%5; [state.slots[i],state.slots[j]]=[state.slots[j],state.slots[i]]; render(); }
   else if (t.dataset.q) { $("#searchBox").value = t.dataset.q; $("#searchBox").focus(); }
-  else if (t.dataset.f) { filter=t.dataset.f; document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c===t)); renderGrid(); }
+  else if (t.dataset.f) { filter=t.dataset.f; document.querySelectorAll(".filters .chip").forEach(c=>c.classList.toggle("on",c===t)); renderGrid(); }
 });
 $("#surprise").onclick = surprise;
+$("#find").addEventListener("input", e => { findQ = e.target.value.trim(); renderGrid(); });
+function setCompact(on){ $("#grid").classList.toggle("compact", on); $("#compactBtn").classList.toggle("on", on); localStorage.setItem("cm-compact", on?"1":""); }
+setCompact(localStorage.getItem("cm-compact")==="1");
+$("#compactBtn").onclick = () => setCompact(!$("#grid").classList.contains("compact"));
 $("#pasteBtn").onclick = () => sendInbox("instagram", $("#pasteBox").value);
 $("#searchBtn").onclick = () => sendInbox("search", $("#searchBox").value);
 $("#clearBtn").onclick = () => { state.slots=[null,null,null,null,null]; render(); };
