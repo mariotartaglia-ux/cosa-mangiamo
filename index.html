@@ -220,8 +220,8 @@ const ADMIN_KEY = localStorage.getItem("cm-admin") || "";
 let isAdmin = false;
 const PREVIEW = QS.get("preview")==="pending";
 let draftsOnly = true; // review link opens on drafts only
-function modOf(r){ return r.pending ? (MOD[r.id]||{}).decision : "approve"; }
-function visible(r){ const m = modOf(r); return !r.pending || m==="approve" || ((isAdmin||PREVIEW) && m!=="reject") || (isAdmin && m==="reject"); }
+function modOf(r){ const d = (MOD[r.id]||{}).decision; return d==="remove" ? "remove" : r.pending ? d : "approve"; }
+function visible(r){ const m = modOf(r); if (m==="remove") return isAdmin; return !r.pending || m==="approve" || ((isAdmin||PREVIEW) && m!=="reject") || (isAdmin && m==="reject"); }
 let likes = {};
 const myLikes = new Set(JSON.parse(localStorage.getItem("cm-likes") || "[]"));
 
@@ -255,14 +255,16 @@ function renderGrid(){
     const blocked = !on && (picked().length>=5 || (r.type==="carb" && carbCount()>=MAX_CARB));
     const el = document.createElement("div"); el.className = "card" + (on?" picked":"");
     el.innerHTML = `<div class="ph" style="background-image:url('${r.img}')"><span class="badge ${r.type}">${r.type==="carb"?"Pasta / rice":"Protein"}</span>
-      ${r.pending&&modOf(r)!=="approve"?`<span class="badge new" style="background:${modOf(r)==="reject"?"#777":"#c98a1b"}">${modOf(r)==="reject"?"Rejected":"Pending"}</span>`:isNew(r)?'<span class="badge new">New</span>':''}
+      ${modOf(r)==="remove"?'<span class="badge new" style="background:#777">Removed</span>':r.pending&&modOf(r)!=="approve"?`<span class="badge new" style="background:${modOf(r)==="reject"?"#777":"#c98a1b"}">${modOf(r)==="reject"?"Rejected":"Pending"}</span>`:isNew(r)?'<span class="badge new">New</span>':''}
       <a class="credit" href="${r.source || commons(r.file)}" target="_blank" rel="noopener">${r.source ? "source" : "photo: Wikimedia"}</a></div>
       <div class="body"><h3>${r.name}</h3><div class="meta">${r.region} · ${r.time} min · with ${r.side.toLowerCase()}</div>
       <div class="tag">${r.tag}</div>
       <div class="row"><button class="btn ghost like ${myLikes.has(r.id)?"on":""}" data-like="${r.id}" title="Thumbs up">👍 ${likes[r.id]||""}</button>
       <button class="btn ghost" data-view="${r.id}">Recipe</button>
       <button class="btn ${on?"ghost":"green"}" data-pick="${r.id}" ${blocked?"disabled":""}>${on?"Remove":"Add to week"}</button></div>
-      ${isAdmin&&r.pending ? (modOf(r) ? `<div class="row modrow"><span class="modst">${modOf(r)==="approve"?"✅ Approved · live":"✖ Rejected · hidden"}</span><button class="btn ghost" data-mod="undo" data-id="${r.id}">Undo</button></div>`
+      ${isAdmin&&modOf(r)==="remove" ? `<div class="row modrow"><span class="modst">🗑 Removed · hidden</span><button class="btn ghost" data-mod="undo" data-id="${r.id}">Undo</button></div>`
+        : isAdmin&&!r.pending ? `<div class="row modrow"><button class="btn ghost" data-mod="remove" data-id="${r.id}">🗑 Remove from list</button></div>`
+        : isAdmin&&r.pending ? (modOf(r) ? `<div class="row modrow"><span class="modst">${modOf(r)==="approve"?"✅ Approved · live":"✖ Rejected · hidden"}</span><button class="btn ghost" data-mod="undo" data-id="${r.id}">Undo</button></div>`
         : `<div class="row modrow"><button class="btn green" data-mod="approve" data-id="${r.id}">✅ Approve</button><button class="btn red" data-mod="reject" data-id="${r.id}">✖ Reject</button></div>`) : ""}
       </div>`;
     g.appendChild(el);
@@ -308,7 +310,7 @@ function showAdded(msg){
 }
 function goWeek(){ $("#addedPop").classList.remove("show"); $("#week").scrollIntoView({behavior:"smooth", block:"start"}); }
 
-function surprise(){ const RECIPES = window.RECIPES.filter(r => !r.pending || modOf(r)==="approve");
+function surprise(){ const RECIPES = window.RECIPES.filter(r => modOf(r)==="approve");
   const shuffle = a => a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
   const p = shuffle(RECIPES.filter(r=>r.type==="protein" && r.time<=60));
   const c = shuffle(RECIPES.filter(r=>r.type==="carb" && r.time<=40));
@@ -504,7 +506,7 @@ async function loadMod(){
   if (isAdmin || PREVIEW) {
     const waiting = RECIPES.filter(r => r.pending && !modOf(r)).length;
     let bar = $("#adminbar"); if (!bar) { bar = document.createElement("div"); bar.id="adminbar"; bar.className="adminbar"; $("main").prepend(bar); }
-    bar.innerHTML = `<b>Review mode:</b> ${waiting} draft${waiting===1?"":"s"} waiting. ${isAdmin?"Approve puts a recipe on the site for everyone; reject hides it.":""} <button class="btn ghost" id="draftToggle" style="margin-left:6px">${draftsOnly?"Show all recipes":"Show drafts only"}</button>`;
+    bar.innerHTML = `<b>Review mode:</b> ${waiting} draft${waiting===1?"":"s"} waiting. ${isAdmin?"Approve puts a recipe on the site for everyone; reject hides it. Tap Show all recipes to remove any recipe from the list.":""} <button class="btn ghost" id="draftToggle" style="margin-left:6px">${draftsOnly?"Show all recipes":"Show drafts only"}</button>`;
     $("#draftToggle").onclick = () => { draftsOnly = !draftsOnly; loadMod(); window.scrollTo(0,0); };
   }
   renderGrid();
@@ -513,7 +515,7 @@ async function moderate(id, decision){
   try {
     const r = await fetch("/api/moderation", {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({key:ADMIN_KEY, id, decision})});
     if (!r.ok) throw 0; MOD = await r.json();
-    toast(decision==="approve" ? "Approved. It's live for everyone. ✅" : decision==="reject" ? "Rejected. Hidden from the site." : "Undone. Back to pending.");
+    toast(decision==="approve" ? "Approved. It's live for everyone. ✅" : decision==="reject" ? "Rejected. Hidden from the site." : decision==="remove" ? "Removed from the list. Undo brings it back." : "Undone. Back to pending.");
     loadMod();
   } catch { toast("Couldn't save that. Try again."); }
 }

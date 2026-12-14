@@ -1,6 +1,6 @@
 // Recipe moderation: Mario approves/rejects drafts from pending-recipes.js.
 // GET  -> { id: {decision:"approve"|"reject", at} }  (public, the page uses it)
-// POST {key, id, decision:"approve"|"reject"|"undo"} -> only with Mario's private key (sha256 checked).
+// POST {key, id, decision:"approve"|"reject"|"remove"|"undo"}  (remove hides any recipe) -> only with Mario's private key (sha256 checked).
 import { getStore } from "@netlify/blobs";
 import { createHash } from "node:crypto";
 
@@ -17,7 +17,7 @@ export default async (req) => {
   const { key, id, decision } = body || {};
   if (createHash("sha256").update(String(key || "")).digest("hex") !== KEY_SHA256) return json({ error: "not allowed" }, 403);
   if (decision === "check") return json({ ok: true });
-  if (!ID.test(id || "") || !["approve", "reject", "undo"].includes(decision)) return json({ error: "bad input" }, 400);
+  if (!ID.test(id || "") || !["approve", "reject", "remove", "undo"].includes(decision)) return json({ error: "bad input" }, 400);
   if (decision === "undo") delete state[id]; else state[id] = { decision, at: new Date().toISOString().slice(0, 10) };
   await store.setJSON("state", state);
   return json(state);
