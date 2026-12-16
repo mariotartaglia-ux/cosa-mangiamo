@@ -10,8 +10,8 @@ window.PENDING = [
   "time": 55,
   "added": "2026-12-15",
   "tag": "One tray: chicken thighs roasted with potatoes, sweet peppers, red onion, rosemary and garlic until crisp and sticky.",
-  "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4a/Pollo_al_forno_con_patate_e_peperoni.jpg/960px-Pollo_al_forno_con_patate_e_peperoni.jpg",
-  "file": "Pollo_al_forno_con_patate_e_peperoni.jpg",
+  "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f0/Roasted_Chicken%2C_Butterflied%2C_on_Potatoes%2C_Baking_Pan_01.jpg/960px-Roasted_Chicken%2C_Butterflied%2C_on_Potatoes%2C_Baking_Pan_01.jpg",
+  "file": "Roasted_Chicken,_Butterflied,_on_Potatoes,_Baking_Pan_01.jpg",
   "side": "It's all on the tray",
   "ing": [
    [
