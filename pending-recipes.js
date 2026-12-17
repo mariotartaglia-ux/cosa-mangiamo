@@ -3,56 +3,69 @@
 // Approve: move the object into extra-recipes.js (set added to the approval date). Reject: delete it here.
 window.PENDING = [
  {
-  "id": "pollo-forno-patate-peperoni",
-  "name": "Pollo al Forno con Patate e Peperoni",
-  "region": "Southern Italy",
-  "type": "protein",
-  "time": 55,
-  "added": "2026-12-15",
-  "tag": "One tray: chicken thighs roasted with potatoes, sweet peppers, red onion, rosemary and garlic until crisp and sticky.",
-  "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f0/Roasted_Chicken%2C_Butterflied%2C_on_Potatoes%2C_Baking_Pan_01.jpg/960px-Roasted_Chicken%2C_Butterflied%2C_on_Potatoes%2C_Baking_Pan_01.jpg",
-  "file": "Roasted_Chicken,_Butterflied,_on_Potatoes,_Baking_Pan_01.jpg",
-  "side": "It's all on the tray",
+  "id": "pasta-lenticchie",
+  "name": "Pasta e Lenticchie",
+  "region": "Campania & Southern Italy",
+  "type": "carb",
+  "time": 45,
+  "added": "2026-12-16",
+  "source": "https://www.instagram.com/reel/Dgvy0Hsji4B/",
+  "tag": "Chef Massimo Capra's humble comfort bowl: lentils simmered with onion, carrot, celery and tomato, with small pasta cooked right in the pot.",
+  "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/39/Lentil_soup_from_Sicily.jpg/960px-Lentil_soup_from_Sicily.jpg",
+  "file": "Lentil_soup_from_Sicily.jpg",
+  "side": "Grated parmigiano and a drizzle of good olive oil",
   "ing": [
    [
-    "bone-in chicken thighs",
-    1.2,
-    "kg",
-    "meat"
-   ],
-   [
-    "yellow potatoes",
-    700,
+    "dried brown lentils",
+    250,
     "g",
-    "produce"
+    "pantry"
    ],
    [
-    "red and yellow bell peppers",
-    3,
-    "",
-    "produce"
+    "ditalini pasta",
+    300,
+    "g",
+    "pantry"
    ],
    [
-    "red onion",
+    "yellow onion",
     1,
     "",
+    "produce"
+   ],
+   [
+    "carrot",
+    1,
+    "",
+    "produce"
+   ],
+   [
+    "celery",
+    1,
+    "stalks",
     "produce"
    ],
    [
     "garlic",
-    4,
+    2,
     "cloves",
     "produce"
    ],
    [
-    "fresh rosemary",
-    3,
-    "sprigs",
-    "produce"
+    "tomato paste",
+    2,
+    "tbsp",
+    "pantry"
    ],
    [
-    "dried oregano",
-    1,
+    "parmigiano reggiano",
+    50,
+    "g",
+    "dairy"
+   ],
+   [
+    "chili flakes",
+    0.5,
     "tsp",
     "staple"
    ],
@@ -64,10 +77,10 @@ window.PENDING = [
    ]
   ],
   "steps": [
-   "Heat the oven to 220°C. Cut potatoes into wedges, peppers into strips and the onion into chunks.",
-   "Toss everything with oil, crushed garlic, rosemary, oregano, salt and pepper on a large tray.",
-   "Nestle the seasoned chicken thighs skin-side up on top.",
-   "Roast 45–50 min, turning the vegetables once, until the skin is crisp and the potatoes are golden."
+   "Finely chop the onion, carrot and celery. Soften in oil with the garlic and chili over medium heat, 8 min.",
+   "Stir in the tomato paste for 1 min, then add the rinsed lentils and about 1.5 L water. Simmer 25 min until the lentils are tender.",
+   "Salt well, add the pasta straight to the pot and cook, stirring often, until al dente and creamy, adding hot water if it gets too thick.",
+   "Rest 2 min, then serve with grated parmigiano and a drizzle of olive oil."
   ]
  }
 ];
