@@ -165,7 +165,7 @@ window.RECIPES = [
   {
     id: "vitello", name: "Vitello Tonnato", region: "Piedmont", type: "protein", time: 60,
     tag: "Chilled sliced veal under a creamy tuna-caper sauce. Make ahead, serve cold.",
-    img: T + "e/e0/Vitello_tonnato.jpg/960px-Vitello_tonnato.jpg", file: "Vitello_tonnato.jpg", side: "Arugula salad",
+    img: T + "6/62/Vitello_tonnato_2015.jpg/960px-Vitello_tonnato_2015.jpg", file: "Vitello_tonnato_2015.jpg", side: "Arugula salad",
     ing: [["veal eye of round roast", 900, "g", "meat"], ["canned tuna in olive oil", 2, "cans", "pantry"], ["mayonnaise", 0.5, "cup", "pantry"],
       ["anchovy fillets", 4, "", "pantry"], ["capers", 2, "tbsp", "pantry"], ["lemon", 1, "", "produce"], ["celery", 2, "stalks", "produce"],
       ["carrot", 1, "", "produce"], ["yellow onion", 1, "", "produce"], ["arugula", 1, "clamshell", "produce"]],
