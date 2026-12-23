@@ -29,11 +29,11 @@
   :root { --red:#b23a2e; --green:#3d6b45; --cream:#fbf6ee; --ink:#2b2420; --muted:#7a6e66; --card:#fff; --line:#eadfce; }
   * { box-sizing:border-box; }
   body { margin:0; font-family: Georgia, "Iowan Old Style", serif; background:var(--cream); color:var(--ink); }
-  header { padding:28px 20px 18px; text-align:center; border-bottom:6px solid; border-image:linear-gradient(90deg,var(--green) 33%,#fff 33% 66%,var(--red) 66%) 1; background:#fff; }
+  header { padding:20px 20px 16px; text-align:center; border-bottom:6px solid; border-image:linear-gradient(90deg,var(--green) 33%,#fff 33% 66%,var(--red) 66%) 1; background:#fff; }
   header h1 { margin:0; font-size:2.2rem; letter-spacing:.5px; }
-  header p { margin:6px 0 0; color:var(--muted); font-family:system-ui,sans-serif; }
+  header p { margin:6px auto 12px; max-width:34em; line-height:1.4; color:var(--muted); font-family:system-ui,sans-serif; }
   .wrap { display:grid; grid-template-columns: 1fr 360px; gap:22px; max-width:1320px; margin:0 auto; padding:20px; }
-  @media (max-width: 900px){ .wrap{ grid-template-columns:1fr; } aside{ position:static !important; } }
+  @media (max-width: 900px){ .wrap{ grid-template-columns:1fr; } aside{ position:static !important; max-height:none !important; } }
   .filters { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; font-family:system-ui,sans-serif; align-items:center; }
   .chip { border:1px solid var(--line); background:#fff; border-radius:999px; padding:7px 14px; cursor:pointer; font-size:.9rem; }
   .chip.on { background:var(--ink); color:#fff; border-color:var(--ink); }
@@ -44,37 +44,28 @@
   .findbar .btn.on { background:var(--ink); color:#fff; border-color:var(--ink); }
   .filters .chip { white-space:nowrap; }
   @media (max-width:700px){ .filters { flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; padding-bottom:4px; scrollbar-width:none; } .filters::-webkit-scrollbar{ display:none; } .findbar .lbl{ display:none; } }
-  .grid.compact { grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:10px; }
-  .grid.compact .card .ph { aspect-ratio:1/1; }
-  .grid.compact .card .body { padding:8px 10px 10px; gap:3px; }
-  .grid.compact .card h3 { font-size:.95rem; line-height:1.2; }
-  .grid.compact .tag, .grid.compact .meta .long, .grid.compact [data-view].btn, .grid.compact .credit { display:none; }
-  .grid.compact .card .row { gap:6px; margin-top:4px; }
-  .grid.compact .card .row .btn { padding:7px 4px; font-size:.78rem; }
-  .grid.compact .card .row .btn.like, .grid.compact .card .row .btn.share { min-width:36px; }
-  .grid.compact .badge { top:6px; left:6px; font-size:.68rem; padding:3px 7px; }
-  .grid.compact .badge.new { left:auto; right:6px; }
-  .card h3[data-view], .card .ph[data-view] { cursor:pointer; }
+  .card .ph[data-view] { cursor:pointer; }
   .btn { border:0; border-radius:10px; padding:10px 14px; cursor:pointer; font-family:system-ui,sans-serif; font-size:.95rem; font-weight:600; }
   .btn.red { background:var(--red); color:#fff; } .btn.green { background:var(--green); color:#fff; }
   .btn.ghost { background:#fff; border:1px solid var(--line); color:var(--ink); }
   .btn:disabled { opacity:.45; cursor:not-allowed; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:16px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:14px; }
+  .grid h2 { grid-column:1/-1; font-size:1.35rem; margin:14px 0 0; } .grid h2:first-child { margin-top:0; }
+  @media (max-width:520px){ .grid { grid-template-columns:1fr 1fr; gap:12px; } .wrap { padding:14px !important; } }
   .card { background:var(--card); border-radius:14px; overflow:hidden; box-shadow:0 1px 3px rgba(0,0,0,.08); display:flex; flex-direction:column; border:2px solid transparent; transition:transform .12s; }
   .card:hover { transform:translateY(-2px); }
   .card.picked { border-color:var(--green); }
-  .card .ph { position:relative; aspect-ratio:4/3; background:#eee center/cover no-repeat; }
+  .card .ph { position:relative; aspect-ratio:4/3; background:#eee; }
+  .card .ph img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
   .badge { position:absolute; top:10px; left:10px; font:600 .75rem system-ui,sans-serif; padding:4px 9px; border-radius:999px; color:#fff; }
   .badge.protein { background:var(--green); } .badge.carb { background:#c98a1b; }
   .credit { position:absolute; bottom:6px; right:8px; font:.65rem system-ui,sans-serif; color:#fff; text-shadow:0 0 3px #000; text-decoration:none; opacity:.8; }
-  .card .body { padding:12px 14px 14px; display:flex; flex-direction:column; gap:6px; flex:1; }
-  .card h3 { margin:0; font-size:1.1rem; }
+  .card .body { padding:10px 12px 12px; display:flex; flex-direction:column; gap:3px; flex:1; }
+  .card h3 { margin:0; font-size:1rem; line-height:1.3; } .card h3 a { color:inherit; text-decoration:none; }
   .meta { font:.8rem system-ui,sans-serif; color:var(--muted); }
-  .tag { font-size:.92rem; line-height:1.35; flex:1; }
-  .card .row { display:flex; gap:8px; margin-top:6px; }
-  .card .row .btn { flex:1; padding:8px; font-size:.85rem; }
-  .card .row .btn.like { flex:0 0 auto; min-width:58px; }
-  .card .row .btn.share { flex:0 0 auto; min-width:44px; }
+  .card .row { display:flex; gap:6px; margin-top:auto; padding-top:8px; }
+  .card .row .btn { flex:1; padding:9px 6px; font-size:.85rem; min-height:40px; }
+  .card .row .btn.like { flex:0 0 auto; min-width:42px; }
   .modrow { border-top:1px dashed var(--line); padding-top:8px; align-items:center; }
   .modst { flex:1; font:600 .85rem system-ui,sans-serif; }
   body.reviewing .discover, body.reviewing .filters, body.reviewing .findbar { display:none; }
@@ -100,7 +91,7 @@
   .muted { color:var(--muted); font-size:.8rem; }
   .toast { position:fixed; bottom:76px; left:50%; transform:translateX(-50%); width:max-content; max-width:calc(100vw - 32px); text-align:center; background:var(--ink); color:#fff; padding:10px 18px; border-radius:10px; font-family:system-ui,sans-serif; opacity:0; transition:opacity .2s; pointer-events:none; z-index:50; }
   .toast.show { opacity:1; }
-  .pop { position:fixed; left:50%; bottom:76px; transform:translate(-50%,calc(100% + 90px)); background:var(--ink); color:#fff; border-radius:14px; padding:10px 10px 10px 16px; display:flex; gap:12px; align-items:center; font-family:system-ui,sans-serif; font-size:.92rem; box-shadow:0 6px 24px rgba(0,0,0,.25); transition:transform .28s ease; z-index:60; max-width:calc(100vw - 24px); }
+  .pop { position:fixed; left:50%; bottom:76px; transform:translate(-50%,calc(100% + 90px)); background:var(--ink); color:#fff; border-radius:14px; padding:10px 10px 10px 16px; display:flex; gap:12px; align-items:center; font-family:system-ui,sans-serif; font-size:.92rem; box-shadow:0 6px 24px rgba(0,0,0,.25); transition:transform .28s ease; z-index:60; width:max-content; max-width:calc(100vw - 24px); }
   .pop.show { transform:translate(-50%,0); }
   .pop button { background:var(--green); color:#fff; border:0; border-radius:10px; padding:8px 12px; font-weight:600; cursor:pointer; white-space:nowrap; }
   .pill { position:fixed; left:14px; bottom:18px; background:#fff; border:2px solid var(--green); color:var(--ink); border-radius:999px; padding:9px 14px; font:600 .9rem system-ui,sans-serif; box-shadow:0 3px 12px rgba(0,0,0,.15); cursor:pointer; z-index:55; transition:opacity .2s; }
@@ -115,13 +106,14 @@
   #listView h3 { font-family:Georgia,serif; margin:16px 0 4px; border-bottom:1px solid var(--line); padding-bottom:3px; }
   #listView h4 { margin:10px 0 2px; font-size:.82rem; text-transform:uppercase; letter-spacing:.5px; color:var(--muted); }
   #listView ul { margin:0; padding-left:18px; }
+  footer { text-align:center; padding:4px 18px 84px; font:.9rem system-ui,sans-serif; } footer a { color:var(--green); }
   .hidden { display:none; }
   #listView a.shop { font-size:.75rem; margin-left:6px; color:var(--green); text-decoration:none; white-space:nowrap; }
   .shopnote { font-size:.8rem; background:#f4efe6; border-radius:8px; padding:8px 10px; margin-top:8px; }
   .badge.new { left:auto; right:10px; background:var(--red); }
-  .discover { background:#fff; border-radius:14px; padding:14px 16px; margin-bottom:16px; box-shadow:0 1px 3px rgba(0,0,0,.08); font-family:system-ui,sans-serif; display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .discover { background:#fff; border-radius:14px; padding:14px 16px; align-self:start; box-shadow:0 1px 3px rgba(0,0,0,.08); font-family:system-ui,sans-serif; display:grid; grid-template-columns:1fr 1fr; gap:14px; }
   @media (max-width: 700px){ .discover{ grid-template-columns:1fr; } }
-  .discover h3 { margin:0 0 4px; font-family:Georgia,serif; font-size:1.05rem; }
+  .discover h2 { margin:0 0 4px; font-family:Georgia,serif; font-size:1.05rem; }
   .discover textarea, .discover input { width:100%; padding:8px; border:1px solid var(--line); border-radius:8px; font:inherit; font-size:.9rem; }
   .discover textarea { height:62px; resize:vertical; }
   .discover .go { display:flex; gap:8px; margin-top:6px; }
@@ -132,30 +124,14 @@
 <body>
 <header>
   <h1>🍝 Cosa Mangiamo?</h1>
-  <p>Pick five Italian weeknight dinners. Mostly protein, at most two pasta/rice nights. <a href="/recipes/" style="color:var(--green)">Browse all recipes</a></p>
+  <p>Pick five Italian dinners. Get one shopping list and a calendar for your week.</p>
+  <button class="btn green" id="surprise">🎲 Surprise me with a week</button>
 </header>
 
 <div class="wrap">
   <main>
-    <div class="discover">
-      <div>
-        <h3>📸 Add a recipe</h3>
-        <p class="muted" style="margin:0 0 6px">Paste an Instagram link (and the caption, if you can). We'll review it for the curated list.</p>
-        <textarea id="pasteBox" placeholder="https://www.instagram.com/reel/...  plus caption text"></textarea>
-        <div class="go"><button class="btn green" id="pasteBtn">Add it</button></div>
-      </div>
-      <div>
-        <h3>🔎 Find me recipes</h3>
-        <p class="muted" style="margin:0 0 6px">Tell us what you're craving. We'll find Italian-style ideas and add the best ones after review.</p>
-        <input id="searchBox" placeholder="e.g. a fun salmon dinner">
-        <div class="quick"><button class="chip" data-q="a fun salmon dinner">Salmon</button><button class="chip" data-q="shrimp, garlicky and quick">Shrimp</button><button class="chip" data-q="a one-pan chicken dinner">One-pan chicken</button><button class="chip" data-q="something on the grill">Grill night</button></div>
-        <div class="go"><button class="btn red" id="searchBtn">Go find recipes</button></div>
-      </div>
-    </div>
     <div class="findbar">
       <input id="find" type="search" placeholder="🔍 Search: cod, lemon, sausage…" autocomplete="off">
-      <button class="btn ghost" id="compactBtn" title="Smaller cards">▦ <span class="lbl">Compact</span></button>
-      <button class="btn ghost" id="surprise" title="Surprise me">🎲 <span class="lbl">Surprise me</span></button>
     </div>
     <div class="filters">
       <button class="chip on" data-f="all">All</button>
@@ -192,7 +168,24 @@
       <p class="muted">"Lock in" saves your week under your name. Use the 🛒 links in the ingredient list to shop on your own Instacart.</p>
     </div>
   </aside>
+
+    <div class="discover">
+      <div>
+        <h2>📸 Add a recipe</h2>
+        <p class="muted" style="margin:0 0 6px">Paste an Instagram link (and the caption, if you can). We'll review it for the curated list.</p>
+        <textarea id="pasteBox" placeholder="https://www.instagram.com/reel/...  plus caption text"></textarea>
+        <div class="go"><button class="btn green" id="pasteBtn">Add it</button></div>
+      </div>
+      <div>
+        <h2>🔎 Find me recipes</h2>
+        <p class="muted" style="margin:0 0 6px">Tell us what you're craving. We'll find Italian-style ideas and add the best ones after review.</p>
+        <input id="searchBox" placeholder="e.g. a fun salmon dinner">
+        <div class="quick"><button class="chip" data-q="a fun salmon dinner">Salmon</button><button class="chip" data-q="shrimp, garlicky and quick">Shrimp</button><button class="chip" data-q="a one-pan chicken dinner">One-pan chicken</button><button class="chip" data-q="something on the grill">Grill night</button></div>
+        <div class="go"><button class="btn red" id="searchBtn">Go find recipes</button></div>
+      </div>
+    </div>
 </div>
+<footer><a href="/recipes/">All recipes</a></footer>
 
 <!-- Netlify form (detected at deploy time). Submitted via fetch. -->
 <form name="weekly-menu" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden id="menuForm">
@@ -271,6 +264,8 @@ function commons(f){ return "https://commons.wikimedia.org/wiki/File:" + encodeU
 const PROT_RX = [["chicken",/chicken|pollo/],["fish",/fish|salmon|cod|shrimp|clam|mussel|tuna|seafood|prawn|swordfish/],["lamb",/lamb|abbacchio/],["beef",/beef|veal|steak|striploin|chuck|sirloin|ribeye/],["pork",/pork|sausage|guanciale|pancetta|speck|prosciutto|salami/]];
 function protOf(r){ if (r.protein) return r.protein; const m = r.ing.filter(i => i[3]==="meat"||i[3]==="deli").map(i => i[0].toLowerCase());
   if (!m.length) return "veg"; for (const x of m) for (const [k,rx] of PROT_RX) if (rx.test(x)) return k; return "veg"; }
+const GROUPS = [["chicken","Chicken"],["beef","Beef & veal"],["pork","Pork"],["fish","Fish & seafood"],["lamb","Lamb"],["veg","Veggie"],["carb","Pasta & rice"]];
+function kindOf(r){ return r.type==="carb" ? "carb" : protOf(r); }
 const norm = s => String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 let findQ = "";
 function matchesFind(r){ if (!findQ) return true; const hay = norm([r.name,r.tag,r.region,r.side,...r.ing.map(i=>i[0])].join(" ")); return norm(findQ).split(/\s+/).filter(Boolean).every(w => hay.includes(w)); }
@@ -283,19 +278,20 @@ function renderGrid(){
     : RECIPES.filter(visible).filter(passFilter).filter(matchesFind);
   if (isAdmin||PREVIEW) list.sort((a,b) => (b.pending&&!modOf(b)) - (a.pending&&!modOf(a)));
   if (filter==="popular") list = list.filter(r => likes[r.id] > 0).sort((a,b) => (likes[b.id]||0) - (likes[a.id]||0));
-  if (!list.length) g.innerHTML = reviewing ? '<p class="meta">No drafts right now. 🎉</p>' : (filter==="popular"&&!findQ) ? '<p class="meta">No thumbs-ups yet. Tap 👍 on a dinner you love.</p>' : `<p class="meta">Nothing matches${findQ?` "${findQ.replace(/[<>&"]/g,"")}"`:""} here yet. Try another filter, or ask for it in 🔎 Find me recipes above.</p>`;
+  if (!list.length) g.innerHTML = reviewing ? '<p class="meta">No drafts right now. 🎉</p>' : (filter==="popular"&&!findQ) ? '<p class="meta">No thumbs-ups yet. Tap 👍 on a dinner you love.</p>' : `<p class="meta">Nothing matches${findQ?` "${findQ.replace(/[<>&"]/g,"")}"`:""} here yet. Try another filter, or ask for it in 🔎 Find me recipes at the bottom of the page.</p>`;
+  const grouped = !reviewing && filter==="all" && !findQ;
+  if (grouped) list = GROUPS.flatMap(([k]) => list.filter(r => kindOf(r)===k));
+  let lastKind = "";
   list.forEach(r => {
+    if (grouped && kindOf(r)!==lastKind) { lastKind = kindOf(r); const h = document.createElement("h2"); h.textContent = GROUPS.find(([k]) => k===lastKind)[1]; g.appendChild(h); }
     const on = state.slots.includes(r.id);
     const blocked = !on && (picked().length>=5 || (r.type==="carb" && carbCount()>=MAX_CARB));
     const el = document.createElement("div"); el.className = "card" + (on?" picked":"");
-    el.innerHTML = `<div class="ph" data-view="${r.id}" style="background-image:url('${r.img}')"><span class="badge ${r.type}">${r.type==="carb"?"Pasta / rice":"Protein"}</span>
+    el.innerHTML = `<div class="ph" data-view="${r.id}" ><img src="${r.img}" alt="" loading="lazy">
       ${modOf(r)==="remove"?'<span class="badge new" style="background:#777">Removed</span>':r.pending&&modOf(r)!=="approve"?`<span class="badge new" style="background:${modOf(r)==="reject"?"#777":"#c98a1b"}">${modOf(r)==="reject"?"Rejected":"Pending"}</span>`:isNew(r)?'<span class="badge new">New</span>':''}
       <a class="credit" href="${r.source || commons(r.file)}" target="_blank" rel="noopener">${r.source ? "source" : "photo: Wikimedia"}</a></div>
-      <div class="body"><h3 data-view="${r.id}">${r.name}</h3><div class="meta"><span class="long">${r.region} · </span>${r.time} min<span class="long"> · with ${r.side.toLowerCase()}</span></div>
-      <div class="tag">${r.tag}</div>
-      <div class="row"><button class="btn ghost like ${myLikes.has(r.id)?"on":""}" data-like="${r.id}" title="Thumbs up">👍 ${likes[r.id]||""}</button>
-      <button class="btn ghost" data-view="${r.id}">Recipe</button>
-      <button class="btn ghost share" data-share="${r.id}" title="Share this recipe" aria-label="Share">📤</button>
+      <div class="body"><h3><a href="${r.pending?`/?recipe=${r.id}`:`/recipes/${r.id}/`}" data-view="${r.id}">${r.name}</a></h3><div class="meta">${r.region} · ${r.time} min</div>
+      <div class="row"><button class="btn ghost like ${myLikes.has(r.id)?"on":""}" data-like="${r.id}" title="Thumbs up" aria-label="Thumbs up for ${r.name}">👍 ${likes[r.id]||""}</button>
       <button class="btn ${on?"ghost":"green"}" data-pick="${r.id}" ${blocked?"disabled":""}>${on?"Remove":"Add to week"}</button></div>
       ${isAdmin&&modOf(r)==="remove" ? `<div class="row modrow"><span class="modst">🗑 Removed · hidden</span><button class="btn ghost" data-mod="undo" data-id="${r.id}">Undo</button></div>`
         : isAdmin&&!r.pending ? `<div class="row modrow"><button class="btn ghost" data-mod="remove" data-id="${r.id}">🗑 Remove from list</button></div>`
@@ -348,13 +344,21 @@ function showAdded(msg){
 }
 function goWeek(){ $("#addedPop").classList.remove("show"); $("#week").scrollIntoView({behavior:"smooth", block:"start"}); }
 
-function surprise(){ const RECIPES = window.RECIPES.filter(r => modOf(r)==="approve");
+// Keeps dinners already picked and fills the empty nights. A full week is replaced, after a check if any were hand-picked.
+function surprise(){
+  if (picked().length===5) {
+    if (state.slots.join()!==state.surprise && !confirm("Replace your five dinners with a new surprise week?")) return;
+    state.slots = [null,null,null,null,null];
+  }
   const shuffle = a => a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
-  const p = shuffle(RECIPES.filter(r=>r.type==="protein" && r.time<=60));
-  const c = shuffle(RECIPES.filter(r=>r.type==="carb" && r.time<=40));
-  const nCarb = Math.random()<0.5 ? 1 : 2;
-  const week = shuffle([...p.slice(0,5-nCarb), ...c.slice(0,nCarb)]).map(r=>r.id);
-  state.slots = week; render(); toast("Buon appetito! 🎲");
+  const pool = window.RECIPES.filter(r => modOf(r)==="approve" && !state.slots.includes(r.id));
+  const p = shuffle(pool.filter(r=>r.type==="protein" && r.time<=60)), c = shuffle(pool.filter(r=>r.type==="carb" && r.time<=40));
+  const blank = picked().length===0, free = 5-picked().length;
+  const carbs = Math.min(free, Math.max(0, (Math.random()<0.5 ? 1 : 2) - carbCount()));
+  const add = shuffle([...c.slice(0,carbs), ...p.slice(0,free-carbs)]).map(r=>r.id);
+  state.slots = state.slots.map(id => id || add.shift() || null);
+  if (blank) state.surprise = state.slots.join();
+  render(); showAdded("Your week is ready 🎲");
 }
 
 // ---------- quantities ----------
@@ -502,7 +506,9 @@ async function sendInbox(kind, text){
 
 // ---------- events ----------
 document.addEventListener("click", e => {
-  if (e.target.closest("a")) return;
+  const link = e.target.closest("a");
+  if (link && (!link.dataset.view || e.metaKey || e.ctrlKey || e.shiftKey)) return;
+  if (link) e.preventDefault();
   const t = e.target.closest("button, [data-view]"); if (!t) return;
   if (t.dataset.pick){ toggle(t.dataset.pick); if ($("#recipeDlg").open) $("#recipeDlg").close(); }
   else if (t.dataset.like) toggleLike(t.dataset.like);
@@ -517,9 +523,6 @@ document.addEventListener("click", e => {
 });
 $("#surprise").onclick = surprise;
 $("#find").addEventListener("input", e => { findQ = e.target.value.trim(); renderGrid(); });
-function setCompact(on){ $("#grid").classList.toggle("compact", on); $("#compactBtn").classList.toggle("on", on); localStorage.setItem("cm-compact", on?"1":""); }
-setCompact(localStorage.getItem("cm-compact")==="1");
-$("#compactBtn").onclick = () => setCompact(!$("#grid").classList.contains("compact"));
 $("#pasteBtn").onclick = () => sendInbox("instagram", $("#pasteBox").value);
 $("#searchBtn").onclick = () => sendInbox("search", $("#searchBox").value);
 $("#clearBtn").onclick = () => { state.slots=[null,null,null,null,null]; render(); };
