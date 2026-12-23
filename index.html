@@ -132,7 +132,7 @@
 <body>
 <header>
   <h1>🍝 Cosa Mangiamo?</h1>
-  <p>Pick five Italian weeknight dinners. Mostly protein, at most two pasta/rice nights.</p>
+  <p>Pick five Italian weeknight dinners. Mostly protein, at most two pasta/rice nights. <a href="/recipes/" style="color:var(--green)">Browse all recipes</a></p>
 </header>
 
 <div class="wrap">
@@ -428,7 +428,8 @@ function viewRecipe(id){
     <h4>Method</h4><ol>${r.steps.map(s=>`<li>${s}</li>`).join("")}</ol>
     <div style="display:flex;gap:8px"><button class="btn green" data-pick="${r.id}">${state.slots.includes(r.id)?"Remove from week":"Add to week"}</button>
     <button class="btn ghost" data-share="${r.id}">📤 Share</button>
-    <button class="btn ghost" onclick="recipeDlg.close()">Close</button></div></div>`;
+    <button class="btn ghost" onclick="recipeDlg.close()">Close</button></div>
+    ${r.pending ? "" : `<p class="muted" style="margin:12px 0 0"><a href="/recipes/${r.id}/" style="color:var(--green)">Open the full recipe page</a></p>`}</div>`;
   d.showModal();
 }
 
