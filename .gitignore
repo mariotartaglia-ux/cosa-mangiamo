@@ -1,1 +1,4 @@
 node_modules/
+# Built by scripts/build-recipe-pages.mjs
+/recipes/
+/sitemap.xml
