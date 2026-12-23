@@ -78,7 +78,7 @@ window.PENDING = [
   "time": 50,
   "added": "2026-12-22",
   "tag": "Butterflied chicken marinated in lemon, chili and black pepper, then grilled flat and crisp. Great on the barbecue or a grill pan.",
-  "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ae/Spatchcock%2C_Belluci's_Manuka_Italian_Restaurant%2C_Canberra%2C_2022.jpg/960px-Spatchcock%2C_Belluci's_Manuka_Italian_Restaurant%2C_Canberra%2C_2022.jpg",
+  "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ae/Spatchcock%2C_Belluci%27s_Manuka_Italian_Restaurant%2C_Canberra%2C_2022.jpg/960px-Spatchcock%2C_Belluci%27s_Manuka_Italian_Restaurant%2C_Canberra%2C_2022.jpg",
   "file": "Spatchcock,_Belluci's_Manuka_Italian_Restaurant,_Canberra,_2022.jpg",
   "side": "Grilled zucchini and peppers",
   "ing": [
